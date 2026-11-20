@@ -799,8 +799,8 @@
 
     // 8. Navigation Route
     const hash = window.location.hash.replace('#', '');
-    const validPages = ['dashboard', 'inspeksi', 'risiko', 'temuan', 'laporan', 'pengaturan'];
-    const initialPage = validPages.includes(hash) ? hash : 'dashboard';
+    const validPages = ['cover', 'dashboard', 'inspeksi', 'risiko', 'temuan', 'laporan', 'pengaturan'];
+    const initialPage = validPages.includes(hash) ? hash : 'cover';
     navigateTo(initialPage);
 
     // 9. Initial Render
@@ -873,6 +873,19 @@
       const icon = typeIcons[p.projectType] || 'fa-building';
       dashAvatar.innerHTML = `<i class="fa-solid ${icon}"></i>`;
     }
+
+    // Cover Page Dynamic Data (Requirements B.6 & E)
+    const coverName = document.getElementById('coverProjName');
+    const coverType = document.getElementById('coverProjTypeBadge');
+    const coverLoc = document.getElementById('coverProjLocation');
+    const coverCont = document.getElementById('coverProjContractor');
+    const coverHours = document.getElementById('coverSafeHours');
+
+    if (coverName) coverName.textContent = p.projectName;
+    if (coverType) coverType.textContent = p.projectType || 'Gedung';
+    if (coverLoc) coverLoc.textContent = `${p.city || ''}, ${p.province || ''}`;
+    if (coverCont) coverCont.textContent = p.contractor || '-';
+    if (coverHours) coverHours.textContent = Number(p.safeHours || 0).toLocaleString('id-ID');
 
     // Context Bars on all other pages
     document.querySelectorAll('.ctx-project-name').forEach(el => el.textContent = p.projectName);
@@ -1198,6 +1211,14 @@
   function navigateTo(pageId) {
     state.currentPage = pageId;
 
+    // Toggle full-screen cover mode layout
+    const appLayout = document.querySelector('.app-layout');
+    if (pageId === 'cover') {
+      if (appLayout) appLayout.classList.add('in-cover-mode');
+    } else {
+      if (appLayout) appLayout.classList.remove('in-cover-mode');
+    }
+
     // Update Navigation links in sidebar
     document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
       if (link.dataset.page === pageId) {
@@ -1219,6 +1240,7 @@
 
     // Update Header Titles
     const titleMap = {
+      cover: 'Beranda / Welcome - SAFEWORK HSE',
       dashboard: 'Dashboard K3 Konstruksi',
       inspeksi: 'Modul Inspeksi K3 Lapangan',
       risiko: 'Penilaian Risiko (HIRADC 5×5)',
@@ -1284,6 +1306,9 @@
     renderTableRisiko();
     renderTableTemuan();
     renderReportView();
+    if (window.lucide && typeof lucide.createIcons === 'function') {
+      try { lucide.createIcons(); } catch (e) { /* ignore */ }
+    }
   }
 
   function updateBadges() {

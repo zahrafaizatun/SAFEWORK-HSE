@@ -6,13 +6,16 @@
   <title>SAFEWORK HSE - Construction Safety Management System</title>
   <meta name="description" content="Sistem Manajemen K3 Proyek Konstruksi Teknik Sipil - Simulasi SMK3 dan HIRADC">
   
-  <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Font Awesome Icons CDN -->
+  <!-- Font Awesome Icons 6.5.1 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -57,13 +60,24 @@
 
       <!-- NAVIGATION MENU -->
       <nav class="sidebar-nav">
-        <ul>
+        <div class="nav-group-label">RINGKASAN EKSEKUTIF</div>
+        <ul class="nav-menu-list">
           <li>
-            <a href="#dashboard" class="nav-link active" data-page="dashboard">
+            <a href="#cover" class="nav-link" data-page="cover">
+              <i class="fa-solid fa-house"></i>
+              <span>Beranda / Cover</span>
+            </a>
+          </li>
+          <li>
+            <a href="#dashboard" class="nav-link" data-page="dashboard">
               <i class="fa-solid fa-chart-pie"></i>
               <span>Dashboard</span>
             </a>
           </li>
+        </ul>
+
+        <div class="nav-group-label">OPERASIONAL LAPANGAN</div>
+        <ul class="nav-menu-list">
           <li>
             <a href="#inspeksi" class="nav-link" data-page="inspeksi">
               <i class="fa-solid fa-clipboard-check"></i>
@@ -85,16 +99,24 @@
               <span class="nav-badge danger-tag" id="badgeTemuanOpenCount">0</span>
             </a>
           </li>
+        </ul>
+
+        <div class="nav-group-label">ANALISIS & DOKUMEN</div>
+        <ul class="nav-menu-list">
           <li>
             <a href="#laporan" class="nav-link" data-page="laporan">
               <i class="fa-solid fa-file-invoice"></i>
               <span>Laporan & Rekap</span>
             </a>
           </li>
+        </ul>
+
+        <div class="nav-group-label">KONFIGURASI SISTEM</div>
+        <ul class="nav-menu-list">
           <li>
             <a href="#pengaturan" class="nav-link" data-page="pengaturan">
               <i class="fa-solid fa-sliders"></i>
-              <span>Pengaturan</span>
+              <span>Pengaturan Proyek</span>
             </a>
           </li>
         </ul>
@@ -114,6 +136,10 @@
         <div class="academic-tag">
           <i class="fa-solid fa-graduation-cap"></i> Teknik Sipil - Sem 5
         </div>
+        <div class="sidebar-sync-badge">
+          <span class="sync-dot"></span>
+          <span>LocalStorage Aktif</span>
+        </div>
       </div>
     </aside>
 
@@ -132,7 +158,7 @@
           <div class="page-title-box">
             <h1 id="pageTitle">Dashboard K3 Konstruksi</h1>
             <div class="breadcrumb" id="pageBreadcrumb">
-              <span>SAFEWORK HSE</span> <i class="fa-solid fa-chevron-right"></i> <strong id="breadcrumbCurrent">Dashboard</strong>
+              <span class="breadcrumb-root" onclick="app.navigateTo('cover')" style="cursor: pointer;" title="Kembali ke Beranda">SAFEWORK HSE</span> <i class="fa-solid fa-chevron-right"></i> <strong id="breadcrumbCurrent">Dashboard</strong>
             </div>
           </div>
         </div>
@@ -197,80 +223,336 @@
       <!-- MAIN CONTENT VIEW CONTAINER -->
       <main class="content-container">
 
+                <!-- ========================================================
+             0. HALAMAN COVER / WELCOME PAGE (HALAMAN UTAMA PEMBUKA)
+             ======================================================== -->
+        <section class="page-view" id="view-cover">
+          <div class="cover-page-wrapper">
+            
+            <!-- TOP NAV DI HALAMAN COVER -->
+            <header class="cover-top-nav">
+              <div class="cover-brand">
+                <div class="cover-logo-icon">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="cover-brand-text">
+                  <h3>SAFEWORK <span>HSE</span></h3>
+                  <p>Construction Safety MS</p>
+                </div>
+              </div>
+              <div class="cover-nav-actions">
+                <div class="cover-system-badge">
+                  <span class="pulse-indicator"></span>
+                  <span>SMKK Permen PUPR No. 10/2021</span>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="app.navigateTo('dashboard')">
+                  <span>Masuk ke Dashboard</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </header>
+
+            <!-- HERO SECTION COVER -->
+            <div class="cover-hero-section">
+              
+              <!-- SISI KIRI: IDENTITAS, DESKRIPSI & INFORMASI DINAMIS PROYEK -->
+              <div class="cover-hero-content">
+                <div class="cover-k3-badge">
+                  <i class="fa-solid fa-helmet-safety"></i>
+                  <span>SISTEM MANAJEMEN KESELAMATAN KONSTRUKSI</span>
+                </div>
+
+                <h1 class="cover-main-title">
+                  SAFEWORK <span>HSE</span>
+                </h1>
+                <h2 class="cover-sub-title">CONSTRUCTION SAFETY MANAGEMENT SYSTEM</h2>
+                
+                <p class="cover-tagline">
+                  “Building Safer Projects, Protecting Every Life.”
+                </p>
+
+                <p class="cover-description">
+                  Platform manajemen K3 terintegrasi untuk proyek konstruksi teknik sipil. Dirancang untuk memudahkan inspeksi keselamatan lapangan berbasis checklist, penilaian risiko komprehensif dengan matriks HIRADC 5×5, serta pemantauan unsafe action dan unsafe condition secara terukur dan transparan.
+                </p>
+
+                <!-- KARTU INFORMASI PROYEK AKTIF (DATA DIAMBIL DINAMIS DARI SISTEM) -->
+                <div class="cover-project-card">
+                  <div class="cover-card-header">
+                    <div class="cover-card-pill">
+                      <span class="pulse-indicator"></span>
+                      <span>Proyek Konstruksi Aktif Terhubung</span>
+                    </div>
+                    <span class="badge badge-primary font-semibold" id="coverProjTypeBadge">Gedung</span>
+                  </div>
+                  <h3 class="cover-project-name" id="coverProjName">Proyek Pembangunan Gedung Mandiri Tower</h3>
+                  <div class="cover-project-details-grid">
+                    <div class="cover-meta-item">
+                      <span class="cover-meta-label"><i class="fa-solid fa-hard-hat text-muted"></i> Kontraktor:</span>
+                      <strong class="cover-meta-val" id="coverProjContractor">PT Graha Konstruksi Pratama</strong>
+                    </div>
+                    <div class="cover-meta-item">
+                      <span class="cover-meta-label"><i class="fa-solid fa-location-dot text-muted"></i> Lokasi Wilayah:</span>
+                      <strong class="cover-meta-val" id="coverProjLocation">Sleman, D.I. Yogyakarta</strong>
+                    </div>
+                    <div class="cover-meta-item">
+                      <span class="cover-meta-label"><i class="fa-solid fa-shield-heart text-success"></i> Jam Kerja Selamat:</span>
+                      <strong class="cover-meta-val text-success" id="coverSafeHours">428,500</strong> Jam
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TOMBOL UTAMA MASUK KE DASHBOARD & AKSI CEPAT -->
+                <div class="cover-action-buttons">
+                  <button class="btn btn-primary btn-cover-enter" id="btnEnterDashboard" onclick="app.navigateTo('dashboard')">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>MASUK KE DASHBOARD K3</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                  <button class="btn btn-outline btn-cover-switch" onclick="app.openProjectSwitchModal()" title="Beralih ke proyek konstruksi lain">
+                    <i class="fa-solid fa-repeat"></i>
+                    <span>Beralih / Kelola Proyek</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- SISI KANAN: ILUSTRASI VISUAL KONSTRUKSI & KESELAMATAN KERJA K3 -->
+              <div class="cover-hero-visual">
+                <div class="cover-illustration-card">
+                  <!-- SVG ILUSTRASI TEKNIK SIPIL & K3 KONSTRUKSI -->
+                  <svg class="cover-svg-illustration" viewBox="0 0 540 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Background ambient grid & glow -->
+                    <circle cx="270" cy="220" r="180" fill="url(#heroGlow)" opacity="0.4" />
+                    <defs>
+                      <radialGradient id="heroGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(270 220) scale(180)">
+                        <stop stop-color="#3b82f6" stop-opacity="0.3"/>
+                        <stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+                      </radialGradient>
+                      <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop stop-color="#dc2626"/>
+                        <stop offset="1" stop-color="#991b1b"/>
+                      </linearGradient>
+                      <linearGradient id="craneGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop stop-color="#f59e0b"/>
+                        <stop offset="1" stop-color="#d97706"/>
+                      </linearGradient>
+                      <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop stop-color="#1e293b"/>
+                        <stop offset="1" stop-color="#0f172a"/>
+                      </linearGradient>
+                    </defs>
+
+                    <!-- Silhouette of Construction Tower Crane -->
+                    <path d="M70 380 L110 80 L130 80 L170 380 Z" stroke="#334155" stroke-width="2.5" fill="none" opacity="0.6"/>
+                    <line x1="85" y1="280" x2="155" y2="280" stroke="#334155" stroke-width="1.5" opacity="0.5"/>
+                    <line x1="95" y1="200" x2="145" y2="200" stroke="#334155" stroke-width="1.5" opacity="0.5"/>
+                    <line x1="105" y1="130" x2="135" y2="130" stroke="#334155" stroke-width="1.5" opacity="0.5"/>
+                    <!-- Horizontal Jib -->
+                    <line x1="40" y1="80" x2="340" y2="80" stroke="url(#craneGrad)" stroke-width="3"/>
+                    <line x1="120" y1="40" x2="120" y2="80" stroke="url(#craneGrad)" stroke-width="3"/>
+                    <line x1="120" y1="40" x2="260" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <line x1="120" y1="40" x2="50" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <!-- Crane hook cable -->
+                    <line x1="240" y1="80" x2="240" y2="160" stroke="#94a3b8" stroke-width="1.5"/>
+                    <rect x="235" y="160" width="10" height="15" rx="2" fill="#f59e0b"/>
+
+                    <!-- Highrise Building Skeleton (Scaffolding Grid) -->
+                    <rect x="280" y="130" width="190" height="250" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2" opacity="0.9"/>
+                    <!-- Windows / Scaffolding bays -->
+                    <g fill="#0f172a" stroke="#334155" stroke-width="1.5" opacity="0.8">
+                      <rect x="295" y="150" width="35" height="40" rx="3"/>
+                      <rect x="345" y="150" width="35" height="40" rx="3"/>
+                      <rect x="395" y="150" width="35" height="40" rx="3"/>
+
+                      <rect x="295" y="210" width="35" height="40" rx="3"/>
+                      <rect x="345" y="210" width="35" height="40" rx="3"/>
+                      <rect x="395" y="210" width="35" height="40" rx="3"/>
+
+                      <rect x="295" y="270" width="35" height="40" rx="3"/>
+                      <rect x="345" y="270" width="35" height="40" rx="3"/>
+                      <rect x="395" y="270" width="35" height="40" rx="3"/>
+
+                      <rect x="295" y="330" width="35" height="40" rx="3"/>
+                      <rect x="345" y="330" width="35" height="40" rx="3"/>
+                      <rect x="395" y="330" width="35" height="40" rx="3"/>
+                    </g>
+
+                    <!-- Large Safety Shield Centerpiece (Symbol of HSE Protection) -->
+                    <g filter="drop-shadow(0 15px 25px rgba(220, 38, 38, 0.45))">
+                      <path d="M210 180 C210 180 270 150 270 150 C270 150 330 180 330 180 C330 270 270 320 270 320 C270 320 210 270 210 180 Z" fill="url(#shieldGrad)" stroke="#fecaca" stroke-width="3"/>
+                      <!-- Checkmark inside Shield -->
+                      <path d="M245 235 L263 253 L298 215" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+
+                    <!-- Safety Helmet Graphic (Left) -->
+                    <g transform="translate(130, 240)">
+                      <ellipse cx="40" cy="45" rx="38" ry="24" fill="#f59e0b"/>
+                      <path d="M5 45 Q40 0 75 45 Z" fill="#d97706"/>
+                      <path d="M2 45 C2 45 40 40 78 45 C80 47 78 50 72 50 C40 48 8 50 2 45 Z" fill="#b45309"/>
+                      <rect x="36" y="15" width="8" height="25" rx="2" fill="#ffffff" opacity="0.8"/>
+                    </g>
+
+                    <!-- Floating Metric Card 1: Zero Accident -->
+                    <g transform="translate(30, 290)">
+                      <rect width="170" height="62" rx="10" fill="#0f172a" stroke="rgba(16, 185, 129, 0.5)" stroke-width="1.5"/>
+                      <circle cx="28" cy="31" r="14" fill="rgba(16, 185, 129, 0.2)"/>
+                      <text x="28" y="36" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" fill="#34d399" text-anchor="middle" font-weight="bold">✓</text>
+                      <text x="52" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#94a3b8" font-weight="600" text-transform="uppercase">Zero Accident</text>
+                      <text x="52" y="44" font-family="'JetBrains Mono', monospace" font-size="15" fill="#f8fafc" font-weight="bold">100% Terkendali</text>
+                    </g>
+
+                    <!-- Floating Metric Card 2: HIRADC Matrix -->
+                    <g transform="translate(340, 100)">
+                      <rect width="165" height="58" rx="10" fill="#0f172a" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5"/>
+                      <circle cx="26" cy="29" r="12" fill="rgba(59, 130, 246, 0.2)"/>
+                      <text x="26" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="bold">5x5</text>
+                      <text x="48" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#94a3b8" font-weight="600" text-transform="uppercase">Metode HIRADC</text>
+                      <text x="48" y="42" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" fill="#f8fafc" font-weight="bold">Matriks Risiko K3</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 4 PILAR FITUR UTAMA APLIKASI -->
+            <div class="cover-features-grid">
+              <div class="cover-feature-card">
+                <div class="cover-feat-icon feat-blue">
+                  <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+                <h4>Inspeksi K3 Lapangan</h4>
+                <p>Checklist standar kondisi perancah, APD, kelistrikan, housekeeping, dan pengamanan area kerja.</p>
+              </div>
+
+              <div class="cover-feature-card">
+                <div class="cover-feat-icon feat-red">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h4>Penilaian Risiko HIRADC</h4>
+                <p>Kalkulasi matriks 5×5 (Kemungkinan × Keparahan) dengan rekomendasi mitigasi hierarki kontrol.</p>
+              </div>
+
+              <div class="cover-feature-card">
+                <div class="cover-feat-icon feat-amber">
+                  <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
+                <h4>Laporan Temuan Hazard</h4>
+                <p>Pencatatan unsafe action & condition terhubung dengan PIC dan target penyelesaian lapangan.</p>
+              </div>
+
+              <div class="cover-feature-card">
+                <div class="cover-feat-icon feat-green">
+                  <i class="fa-solid fa-file-invoice"></i>
+                </div>
+                <h4>Rekapitulasi & Ekspor</h4>
+                <p>Laporan audit komprehensif, ekspor spreadsheet CSV, serta format dokumen cetak resmi PDF.</p>
+              </div>
+            </div>
+
+            <!-- FOOTER RESMI DI HALAMAN COVER -->
+            <footer class="cover-footer">
+              <div class="cover-footer-left">
+                <strong>SAFEWORK HSE — Construction Safety Management System</strong>
+                <p>Tugas Mandiri Mata Kuliah Aplikasi Komputer Teknik Sipil (Semester 5)</p>
+              </div>
+              <div class="cover-footer-right">
+                <div class="cover-author-tag">
+                  <i class="fa-solid fa-user-graduate"></i>
+                  <span>Pengembang: <strong>Zahra Faizatun Najma</strong> (NIM 2410503008 — TS01)</span>
+                </div>
+                <div class="cover-reg-tag">
+                  <i class="fa-solid fa-book-bookmark"></i>
+                  <span>Standar Acuan: Permen PUPR No. 10/2021 (SMKK) & PP No. 50/2012</span>
+                </div>
+              </div>
+            </footer>
+
+          </div>
+        </section>
+
         <!-- ========================================================
              1. HALAMAN DASHBOARD
              ======================================================== -->
         <section class="page-view active" id="view-dashboard">
 
-          <!-- INDIKATOR LOKASI & IDENTITAS PROYEK AKTIF (FEATURE 1, 4, 7) -->
+          <!-- EXECUTIVE HERO BANNER (UNIFIED PROJECT IDENTITY & SAFETY STATUS) -->
           <div class="project-identity-card card" id="dashProjectIdentityCard">
-            <div class="proj-id-left">
-              <div class="proj-type-avatar" id="dashProjTypeAvatar">
-                <i class="fa-solid fa-building"></i>
-              </div>
-              <div class="proj-id-details">
-                <div class="proj-badges-row">
-                  <span class="badge badge-primary font-semibold" id="dashProjTypeBadge"><i class="fa-solid fa-helmet-safety"></i> Jenis: Gedung</span>
-                  <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Proyek Aktif</span>
-                  <span class="badge badge-neutral" id="dashProjCityBadge"><i class="fa-solid fa-location-dot"></i> Sleman, D.I. Yogyakarta</span>
+            <div class="hero-top-row">
+              <div class="proj-id-left">
+                <div class="proj-type-avatar" id="dashProjTypeAvatar">
+                  <i class="fa-solid fa-building"></i>
                 </div>
-                <h2 class="proj-title" id="dashProjName">Proyek Pembangunan Gedung Mandiri Tower (10 Lantai)</h2>
-                <div class="proj-meta-grid">
-                  <div class="meta-item">
-                    <span class="meta-label"><i class="fa-solid fa-map-pin"></i> Alamat Proyek:</span>
-                    <strong class="meta-value" id="dashProjAddress">Jl. Ring Road Utara No. 45, Condongcatur</strong>
+                <div class="proj-id-details">
+                  <div class="proj-badges-row">
+                    <span class="badge badge-primary font-semibold" id="dashProjTypeBadge"><i class="fa-solid fa-helmet-safety"></i> Jenis: Gedung</span>
+                    <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Proyek Aktif</span>
+                    <span class="badge badge-neutral" id="dashProjCityBadge"><i class="fa-solid fa-location-dot"></i> Sleman, D.I. Yogyakarta</span>
                   </div>
-                  <div class="meta-item">
-                    <span class="meta-label"><i class="fa-solid fa-city"></i> Kota & Provinsi:</span>
-                    <strong class="meta-value" id="dashProjCityProv">Kabupaten Sleman, D.I. Yogyakarta</strong>
-                  </div>
-                  <div class="meta-item">
-                    <span class="meta-label"><i class="fa-solid fa-hard-hat"></i> Kontraktor Utama:</span>
-                    <strong class="meta-value" id="dashProjContractor">PT Graha Konstruksi Pratama</strong>
-                  </div>
-                  <div class="meta-item">
-                    <span class="meta-label"><i class="fa-solid fa-user-tie"></i> Penanggung Jawab (PM):</span>
-                    <strong class="meta-value" id="dashProjManager">Ir. Hendra Pratama, S.T., M.T.</strong>
-                  </div>
+                  <h2 class="proj-title" id="dashProjName">Proyek Pembangunan Gedung Mandiri Tower (10 Lantai)</h2>
                 </div>
               </div>
+              <div class="proj-id-actions">
+                <button class="btn btn-secondary btn-sm" id="btnDashSwitchProject">
+                  <i class="fa-solid fa-repeat"></i> Beralih Proyek
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="app.navigateTo('pengaturan')">
+                  <i class="fa-solid fa-gear"></i> Kelola Identitas
+                </button>
+              </div>
             </div>
-            <div class="proj-id-actions">
-              <button class="btn btn-secondary btn-sm" id="btnDashSwitchProject">
-                <i class="fa-solid fa-repeat"></i> Beralih Proyek
-              </button>
-              <button class="btn btn-outline btn-sm" onclick="app.navigateTo('pengaturan')">
-                <i class="fa-solid fa-gear"></i> Kelola Lokasi & Identitas
-              </button>
+
+            <!-- UNIFIED SAFETY OVERVIEW STRIP -->
+            <div class="safety-banner" id="dashboardSafetyBanner">
+              <div class="banner-icon">
+                <i class="fa-solid fa-shield-heart"></i>
+              </div>
+              <div class="banner-content">
+                <div class="banner-status-head">
+                  <span class="banner-title-label">Status Keselamatan Proyek:</span>
+                  <span class="badge badge-success" id="bannerSafetyStatusBadge">AMAN / TERKENDALI</span>
+                </div>
+                <p id="bannerSafetyMessage">Tingkat penyelesaian temuan K3 mencapai 83.3%. Tidak ada insiden LTI (Lost Time Injury). Pengawasan proteksi kerja aktif.</p>
+              </div>
+              <div class="banner-stat">
+                <div class="stat-unit">
+                  <span class="value" id="dashSafetyScore">88%</span>
+                  <span class="label">Safety Index</span>
+                </div>
+              </div>
             </div>
-          </div>
-          
-          <!-- BANNER STATUS KESELAMATAN PROYEK -->
-          <div class="safety-banner" id="dashboardSafetyBanner">
-            <div class="banner-icon">
-              <i class="fa-solid fa-shield-heart"></i>
-            </div>
-            <div class="banner-content">
-              <h3>Status Keselamatan Proyek: <span class="badge badge-success" id="bannerSafetyStatusBadge">AMAN / TERKENDALI</span></h3>
-              <p id="bannerSafetyMessage">Tingkat penyelesaian temuan K3 mencapai 83.3%. Tidak ada insiden LTI (Lost Time Injury). Lanjutkan pengawasan ketat terhadap proteksi jatuh di lantai tinggi.</p>
-            </div>
-            <div class="banner-stat">
-              <div class="stat-unit">
-                <span class="value" id="dashSafetyScore">88%</span>
-                <span class="label">Indeks K3 (Safety Index)</span>
+
+            <!-- PROJECT METADATA GRID -->
+            <div class="proj-meta-grid">
+              <div class="meta-item">
+                <span class="meta-label"><i class="fa-solid fa-map-pin"></i> Alamat Proyek:</span>
+                <strong class="meta-value" id="dashProjAddress">Jl. Ring Road Utara No. 45, Condongcatur</strong>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label"><i class="fa-solid fa-city"></i> Kota & Provinsi:</span>
+                <strong class="meta-value" id="dashProjCityProv">Kabupaten Sleman, D.I. Yogyakarta</strong>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label"><i class="fa-solid fa-hard-hat"></i> Kontraktor Pelaksana:</span>
+                <strong class="meta-value" id="dashProjContractor">PT Graha Konstruksi Pratama</strong>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label"><i class="fa-solid fa-user-tie"></i> Penanggung Jawab (PM):</span>
+                <strong class="meta-value" id="dashProjManager">Ir. Hendra Pratama, S.T., M.T.</strong>
               </div>
             </div>
           </div>
 
-          <!-- STATISTIK KARTU UTAMA -->
+          <!-- STATISTIK KARTU UTAMA (4 INTEGRATED KPI CARDS) -->
           <div class="stats-grid">
             <!-- Card 1: Total Inspeksi -->
             <div class="stat-card">
-              <div class="stat-icon icon-blue">
-                <i class="fa-solid fa-clipboard-list"></i>
+              <div class="stat-header-row">
+                <span class="stat-title">Total Inspeksi K3</span>
+                <div class="stat-icon icon-blue">
+                  <i class="fa-solid fa-clipboard-list"></i>
+                </div>
               </div>
               <div class="stat-details">
-                <span class="stat-title">Total Inspeksi K3</span>
                 <h3 class="stat-value" id="dashTotalInspeksi">0</h3>
                 <span class="stat-sub text-muted" id="dashSubInspeksi">0 selesai, 0 tindak lanjut</span>
               </div>
@@ -278,11 +560,13 @@
 
             <!-- Card 2: Total Temuan -->
             <div class="stat-card">
-              <div class="stat-icon icon-amber">
-                <i class="fa-solid fa-magnifying-glass-chart"></i>
+              <div class="stat-header-row">
+                <span class="stat-title">Total Temuan Bahaya</span>
+                <div class="stat-icon icon-amber">
+                  <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
               </div>
               <div class="stat-details">
-                <span class="stat-title">Total Temuan K3</span>
                 <h3 class="stat-value" id="dashTotalTemuan">0</h3>
                 <span class="stat-sub text-muted" id="dashSubTemuan">Kondisi & Tindakan Tidak Aman</span>
               </div>
@@ -290,56 +574,75 @@
 
             <!-- Card 3: Temuan Terbuka (Open/In Progress) -->
             <div class="stat-card">
-              <div class="stat-icon icon-red">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+              <div class="stat-header-row">
+                <span class="stat-title">Temuan Terbuka (Open)</span>
+                <div class="stat-icon icon-red">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
               </div>
               <div class="stat-details">
-                <span class="stat-title">Temuan Belum Selesai</span>
                 <h3 class="stat-value text-danger" id="dashTemuanOpen">0</h3>
                 <span class="stat-sub text-danger" id="dashSubTemuanOpen">Memerlukan mitigasi segera</span>
               </div>
             </div>
 
-            <!-- Card 4: Temuan Selesai (Closed) -->
+            <!-- Card 4: Temuan Selesai (Closed) & Resolusi -->
             <div class="stat-card">
-              <div class="stat-icon icon-green">
-                <i class="fa-solid fa-circle-check"></i>
+              <div class="stat-header-row">
+                <span class="stat-title">Temuan Selesai (Closed)</span>
+                <div class="stat-icon icon-green">
+                  <i class="fa-solid fa-circle-check"></i>
+                </div>
               </div>
               <div class="stat-details">
-                <span class="stat-title">Temuan Selesai</span>
                 <h3 class="stat-value text-success" id="dashTemuanClosed">0</h3>
                 <span class="stat-sub text-success" id="dashSubResolutionRate">Tingkat resolusi: 0%</span>
               </div>
             </div>
           </div>
 
-          <!-- KARTU DISTRIBUSI RISIKO -->
+          <!-- KARTU DISTRIBUSI RISIKO (COMPACT MODERN BAR) -->
           <div class="risk-distribution-bar-card card">
             <div class="card-header-simple">
-              <h4><i class="fa-solid fa-layer-group"></i> Distribusi Tingkat Risiko K3</h4>
-              <span class="text-muted text-sm">Berdasarkan data Penilaian Risiko (HIRADC) & Temuan</span>
+              <div class="header-title-wrap">
+                <i class="fa-solid fa-layer-group"></i>
+                <h4>Distribusi Profil Risiko K3 (HIRADC 5x5)</h4>
+              </div>
+              <span class="text-muted text-sm">Klasifikasi matriks kemungkinan x keparahan bahaya konstruksi</span>
             </div>
             <div class="risk-counters-row">
               <div class="risk-pill-box pill-low">
-                <span class="risk-name">Rendah (1-4)</span>
-                <strong id="dashRiskCountLow">0</strong>
+                <div class="pill-dot dot-low"></div>
+                <div class="pill-info">
+                  <span class="risk-name">Rendah (1-4)</span>
+                  <strong id="dashRiskCountLow">0</strong>
+                </div>
               </div>
               <div class="risk-pill-box pill-med">
-                <span class="risk-name">Sedang (5-9)</span>
-                <strong id="dashRiskCountMed">0</strong>
+                <div class="pill-dot dot-med"></div>
+                <div class="pill-info">
+                  <span class="risk-name">Sedang (5-9)</span>
+                  <strong id="dashRiskCountMed">0</strong>
+                </div>
               </div>
               <div class="risk-pill-box pill-high">
-                <span class="risk-name">Tinggi (10-16)</span>
-                <strong id="dashRiskCountHigh">0</strong>
+                <div class="pill-dot dot-high"></div>
+                <div class="pill-info">
+                  <span class="risk-name">Tinggi (10-16)</span>
+                  <strong id="dashRiskCountHigh">0</strong>
+                </div>
               </div>
               <div class="risk-pill-box pill-ext">
-                <span class="risk-name">Ekstrem (17-25)</span>
-                <strong id="dashRiskCountExt">0</strong>
+                <div class="pill-dot dot-ext"></div>
+                <div class="pill-info">
+                  <span class="risk-name">Ekstrem (17-25)</span>
+                  <strong id="dashRiskCountExt">0</strong>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- CHARTS GRID -->
+          <!-- CHARTS GRID (2 EQUAL COLUMNS) -->
           <div class="charts-grid">
             <!-- Chart 1: Temuan per Kategori -->
             <div class="chart-card card">
@@ -370,41 +673,91 @@
             </div>
           </div>
 
-          <!-- TABEL TEMUAN K3 TERBARU -->
-          <div class="card mt-4">
-            <div class="card-header">
-              <div>
-                <h4>Daftar Temuan K3 Terbaru</h4>
-                <p class="card-subtitle">5 catatan ketidaksesuaian keselamatan terakhir di lapangan konstruksi</p>
+          <!-- OPERATIONAL HUB: RECENT FINDINGS (65%) & QUICK ACTIONS HUB (35%) -->
+          <div class="dashboard-operational-grid">
+            <!-- Sisi Kiri (65%): Tabel Temuan K3 Terbaru -->
+            <div class="card op-table-card">
+              <div class="card-header">
+                <div>
+                  <h4>Daftar Temuan K3 Terbaru</h4>
+                  <p class="card-subtitle">5 catatan ketidaksesuaian keselamatan terakhir di lapangan</p>
+                </div>
+                <a href="#temuan" class="btn btn-outline btn-sm" onclick="app.navigateTo('temuan')">
+                  <span>Lihat Semua Temuan</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
               </div>
-              <a href="#temuan" class="btn btn-secondary btn-sm" onclick="app.navigateTo('temuan')">
-                <span>Lihat Semua Temuan</span>
-                <i class="fa-solid fa-arrow-right"></i>
-              </a>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>No. Temuan</th>
+                      <th>Tanggal</th>
+                      <th>Area Kerja</th>
+                      <th>Kategori</th>
+                      <th>Deskripsi Bahaya</th>
+                      <th>Tingkat Risiko</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRecentFindingsTbody">
+                    <!-- Injected via JS -->
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>No. Temuan</th>
-                    <th>Tanggal</th>
-                    <th>Area Kerja</th>
-                    <th>Kategori</th>
-                    <th>Deskripsi Bahaya</th>
-                    <th>Tingkat Risiko</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="dashRecentFindingsTbody">
-                  <!-- Injected via JS -->
-                </tbody>
-              </table>
+
+            <!-- Sisi Kanan (35%): Panel Pintas Cepat (Quick Actions Hub) -->
+            <div class="card quick-actions-panel">
+              <div class="card-header-simple">
+                <div class="header-title-wrap">
+                  <i class="fa-solid fa-bolt-lightning text-primary"></i>
+                  <h4>Aksi Cepat Lapangan</h4>
+                </div>
+                <span class="text-muted text-sm">Jalan pintas operasional K3</span>
+              </div>
+              <div class="quick-actions-list">
+                <button type="button" class="quick-action-item action-red" onclick="app.openModalTemuan()">
+                  <div class="qa-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                  <div class="qa-text">
+                    <strong>Catat Temuan K3 Baru</strong>
+                    <span>Laporkan unsafe action / unsafe condition</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-right qa-arrow"></i>
+                </button>
+
+                <button type="button" class="quick-action-item action-blue" onclick="app.openModalInspeksi()">
+                  <div class="qa-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                  <div class="qa-text">
+                    <strong>Mulai Inspeksi Lapangan</strong>
+                    <span>Isi checklist APD, perancah, listrik, dll.</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-right qa-arrow"></i>
+                </button>
+
+                <button type="button" class="quick-action-item action-amber" onclick="app.openModalRisiko()">
+                  <div class="qa-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                  <div class="qa-text">
+                    <strong>Analisis Risiko (HIRADC)</strong>
+                    <span>Identifikasi bahaya dan matriks 5x5</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-right qa-arrow"></i>
+                </button>
+
+                <button type="button" class="quick-action-item action-emerald" onclick="app.navigateTo('laporan')">
+                  <div class="qa-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                  <div class="qa-text">
+                    <strong>Rekapitulasi & Ekspor Laporan</strong>
+                    <span>Unduh CSV atau cetak dokumen resmi PDF</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-right qa-arrow"></i>
+                </button>
+              </div>
             </div>
           </div>
 
         </section>
-
 
         <!-- ========================================================
              2. HALAMAN INSPEKSI K3
