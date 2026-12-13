@@ -122,23 +122,29 @@
         </ul>
       </nav>
 
-      <!-- SIDEBAR FOOTER (SIMULATED USER) -->
+      <!-- SIDEBAR FOOTER (ACTIVE AUTH USER) -->
       <div class="sidebar-footer">
         <div class="user-profile-card">
-          <div class="user-avatar">
+          <div class="user-avatar" id="sidebarUserAvatar">
             <i class="fa-solid fa-user-helmet-safety"></i>
           </div>
           <div class="user-info">
             <strong id="sidebarUserName">Zahra Faizatun N.</strong>
-            <span>HSE Site Engineer (TS01)</span>
+            <span id="sidebarUserRole">HSE Inspector</span>
           </div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
+          <span class="role-badge role-hse" id="sidebarUserRoleBadge">HSE</span>
+          <button type="button" class="btn-logout-pill" id="btnSidebarLogout" title="Keluar / Ganti Akun">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
         </div>
         <div class="academic-tag">
           <i class="fa-solid fa-graduation-cap"></i> Teknik Sipil - Sem 5
         </div>
         <div class="sidebar-sync-badge">
           <span class="sync-dot"></span>
-          <span>LocalStorage Aktif</span>
+          <span>Simulasi LocalStorage</span>
         </div>
       </div>
     </aside>
@@ -194,6 +200,19 @@
             <i class="fa-solid fa-plus"></i>
             <span class="btn-text">Temuan Baru</span>
           </button>
+
+          <!-- Active Multi-Role User Pill & Logout -->
+          <div class="header-user-pill" id="headerUserPill">
+            <div class="header-user-meta">
+              <strong id="headerUserName">Zahra Faizatun N.</strong>
+              <span id="headerUserRole">HSE Inspector</span>
+            </div>
+            <span class="role-badge role-hse" id="headerUserRoleBadge">HSE</span>
+            <button type="button" class="btn-logout-pill" id="btnHeaderLogout" title="Logout / Ganti Akun">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span class="btn-text">Logout</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -241,11 +260,15 @@
                 </div>
               </div>
               <div class="cover-nav-actions">
-                <div class="cover-system-badge">
+                <div class="cover-system-badge" id="coverAuthStatusBadge">
                   <span class="pulse-indicator"></span>
-                  <span>SMKK Permen PUPR No. 10/2021</span>
+                  <span id="coverAuthStatusText">SMKK Permen PUPR No. 10/2021</span>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="app.navigateTo('dashboard')">
+                <button class="btn btn-outline btn-sm" id="btnCoverLoginTop" onclick="app.navigateTo('login')" style="color: #e2e8f0; border-color: rgba(255,255,255,0.25);">
+                  <i class="fa-solid fa-user-shield"></i>
+                  <span>Pilih Akun / Role</span>
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.enterApplication()">
                   <span>Masuk ke Dashboard</span>
                   <i class="fa-solid fa-arrow-right"></i>
                 </button>
@@ -303,14 +326,18 @@
 
                 <!-- TOMBOL UTAMA MASUK KE DASHBOARD & AKSI CEPAT -->
                 <div class="cover-action-buttons">
-                  <button class="btn btn-primary btn-cover-enter" id="btnEnterDashboard" onclick="app.navigateTo('dashboard')">
+                  <button class="btn btn-primary btn-cover-enter" id="btnEnterDashboard" onclick="app.enterApplication()">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>MASUK KE DASHBOARD K3</span>
                     <i class="fa-solid fa-arrow-right"></i>
                   </button>
+                  <button class="btn btn-outline btn-cover-switch" id="btnCoverSwitchAccount" onclick="app.navigateTo('login')" title="Masuk dengan akun & role berbeda">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Login / Pilih Role</span>
+                  </button>
                   <button class="btn btn-outline btn-cover-switch" onclick="app.openProjectSwitchModal()" title="Beralih ke proyek konstruksi lain">
                     <i class="fa-solid fa-repeat"></i>
-                    <span>Beralih / Kelola Proyek</span>
+                    <span>Ganti Proyek</span>
                   </button>
                 </div>
               </div>
@@ -471,9 +498,96 @@
         </section>
 
         <!-- ========================================================
+             0B. HALAMAN LOGIN & PEMILIHAN ROLE MULTI-USER (SIMULASI)
+             ======================================================== -->
+        <section class="page-view" id="view-login">
+          <div class="login-page-wrapper">
+            <header class="cover-top-nav">
+              <div class="cover-brand" onclick="app.navigateTo('cover')" style="cursor: pointer;">
+                <div class="cover-logo-icon">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="cover-brand-text">
+                  <h3>SAFEWORK <span>HSE</span></h3>
+                  <p>Construction Safety MS</p>
+                </div>
+              </div>
+              <div class="cover-nav-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.navigateTo('cover')" style="color: #e2e8f0; border-color: rgba(255,255,255,0.25);">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>Kembali ke Beranda</span>
+                </button>
+              </div>
+            </header>
+
+            <div class="login-main-grid">
+              <!-- Kiri: Form Login Manual -->
+              <div class="login-form-card">
+                <div class="login-card-head">
+                  <span class="badge badge-danger mb-3"><i class="fa-solid fa-lock"></i> Portal Akses Multi-Role</span>
+                  <h2>Masuk ke Sistem K3</h2>
+                  <p>Gunakan akun proyek Anda atau pilih salah satu role simulasi di panel samping.</p>
+                </div>
+
+                <form id="formLogin">
+                  <div class="form-group">
+                    <label for="loginEmail">Email / Username Akun <span class="required">*</span></label>
+                    <input type="text" id="loginEmail" class="form-input" placeholder="Contoh: hse@safework.id" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="loginPassword">Kata Sandi <span class="required">*</span></label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Password demo default: 123" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi
+                  </button>
+                </form>
+
+                <div class="sim-warning-box">
+                  <strong><i class="fa-solid fa-circle-info"></i> Catatan Arsitektur (Simulasi LocalStorage):</strong><br>
+                  Sistem multi-role ini berjalan sebagai <em>simulasi client-side</em> di browser menggunakan <code>localStorage</code> untuk kebutuhan demonstrasi GitHub Pages & akademik. Data tidak tersinkronisasi lintas perangkat tanpa backend (seperti Firebase Auth / Supabase).
+                </div>
+              </div>
+
+              <!-- Kanan: Quick Role Selection Cards -->
+              <div class="role-selector-panel">
+                <div class="role-panel-head">
+                  <h3><i class="fa-solid fa-users-gear text-primary"></i> Pilih Akun & Jabatan Proyek (1-Klik Demo)</h3>
+                  <p>Setiap jabatan memiliki dashboard, menu, dan batasan hak akses berbeda sesuai struktur organisasi proyek konstruksi:</p>
+                </div>
+                <div class="demo-accounts-grid" id="loginDemoAccountsGrid">
+                  <!-- Populated dynamically from state.users via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
              1. HALAMAN DASHBOARD
              ======================================================== -->
         <section class="page-view active" id="view-dashboard">
+
+          <!-- ROLE CONTEXT BANNER (DYNAMIC PER ROLE) -->
+          <div class="role-dashboard-banner" id="roleDashboardBanner">
+            <div class="role-banner-left">
+              <div class="role-banner-icon" id="roleBannerIcon">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div class="role-banner-text">
+                <h4>
+                  <span id="roleBannerTitle">Dashboard Operasional K3</span>
+                  <span class="role-badge role-hse" id="roleBannerBadge">HSE Inspector</span>
+                </h4>
+                <p id="roleBannerDesc">Memantau inspeksi lapangan, matriks HIRADC 5×5, dan verifikasi penyelesaian temuan K3.</p>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="app.navigateTo('login')">
+                <i class="fa-solid fa-user-gear"></i> Ganti Role
+              </button>
+            </div>
+          </div>
 
           <!-- EXECUTIVE HERO BANNER (UNIFIED PROJECT IDENTITY & SAFETY STATUS) -->
           <div class="project-identity-card card" id="dashProjectIdentityCard">
@@ -495,7 +609,7 @@
                 <button class="btn btn-secondary btn-sm" id="btnDashSwitchProject">
                   <i class="fa-solid fa-repeat"></i> Beralih Proyek
                 </button>
-                <button class="btn btn-outline btn-sm" onclick="app.navigateTo('pengaturan')">
+                <button class="btn btn-outline btn-sm" id="dashManageIdentityBtn" onclick="app.navigateTo('pengaturan')">
                   <i class="fa-solid fa-gear"></i> Kelola Identitas
                 </button>
               </div>
@@ -601,8 +715,11 @@
             </div>
           </div>
 
+          <!-- ROLE-SPECIFIC DASHBOARD WORKSPACE WIDGET -->
+          <div class="role-specific-widget" id="roleSpecificWidget"></div>
+
           <!-- KARTU DISTRIBUSI RISIKO (COMPACT MODERN BAR) -->
-          <div class="risk-distribution-bar-card card">
+          <div class="risk-distribution-bar-card card" id="dashRiskDistCard">
             <div class="card-header-simple">
               <div class="header-title-wrap">
                 <i class="fa-solid fa-layer-group"></i>
@@ -643,7 +760,7 @@
           </div>
 
           <!-- CHARTS GRID (2 EQUAL COLUMNS) -->
-          <div class="charts-grid">
+          <div class="charts-grid" id="dashChartsGrid">
             <!-- Chart 1: Temuan per Kategori -->
             <div class="chart-card card">
               <div class="card-header">
@@ -717,7 +834,7 @@
                 </div>
                 <span class="text-muted text-sm">Jalan pintas operasional K3</span>
               </div>
-              <div class="quick-actions-list">
+              <div class="quick-actions-list" id="dashQuickActionsList">
                 <button type="button" class="quick-action-item action-red" onclick="app.openModalTemuan()">
                   <div class="qa-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
                   <div class="qa-text">
@@ -970,7 +1087,9 @@
                 <option value="">Semua Status</option>
                 <option value="Open">Open</option>
                 <option value="In Progress">In Progress</option>
+                <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
                 <option value="Closed">Closed</option>
+                <option value="OVERDUE">Terlambat (Overdue)</option>
               </select>
 
               <button class="btn btn-primary" id="btnOpenModalTemuan">
@@ -1047,6 +1166,7 @@
                   <option value="">Semua Status</option>
                   <option value="Open">Hanya Open</option>
                   <option value="In Progress">Hanya In Progress</option>
+                  <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
                   <option value="Closed">Hanya Closed</option>
                 </select>
               </div>
@@ -1176,6 +1296,40 @@
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <!-- CATATAN & PERSETUJUAN PIMPINAN PROYEK (PROJECT MANAGER) -->
+          <div class="card pm-approval-card mt-4" id="pmApprovalCard">
+            <div class="card-header">
+              <div>
+                <h4><i class="fa-solid fa-file-signature text-amber"></i> Persetujuan & Catatan Pimpinan Proyek (Project Manager)</h4>
+                <p class="card-subtitle">Status validasi pimpinan proyek terhadap laporan kinerja keselamatan K3 proyek aktif</p>
+              </div>
+              <span class="badge badge-warning" id="pmApprovalBadge">Menunggu Review PM</span>
+            </div>
+            <div id="pmApprovalReadonlyBox" class="detail-box mb-3">
+              <strong id="pmApprovalStatusText">Menunggu Review PM</strong> — <span id="pmApprovalNoteDisplay">Belum ada catatan evaluasi dari Project Manager.</span>
+              <div class="text-xs text-muted mt-3" id="pmApprovalMetaDisplay"></div>
+            </div>
+            <form id="formPmApproval" style="display:none;">
+              <div class="form-row">
+                <div class="form-group col-half">
+                  <label for="pmApprovalStatusSelect">Keputusan Persetujuan Laporan</label>
+                  <select id="pmApprovalStatusSelect" class="form-select-full">
+                    <option value="Menunggu Review">Menunggu Review</option>
+                    <option value="Disetujui">Disetujui (Approved)</option>
+                    <option value="Perlu Revisi">Perlu Revisi / Tindak Lanjut Segera</option>
+                  </select>
+                </div>
+                <div class="form-group col-half">
+                  <label for="pmApprovalNoteInput">Catatan Evaluasi Project Manager</label>
+                  <input type="text" id="pmApprovalNoteInput" class="form-input" placeholder="Tuliskan arahan atau catatan evaluasi pimpinan proyek...">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-check-double"></i> Simpan Persetujuan Laporan
+              </button>
+            </form>
           </div>
 
           <!-- PRINT SIGNATURE SECTION (Appears only on printed report) -->
@@ -1364,15 +1518,45 @@
                 </div>
 
                 <div class="academic-system-info mt-4">
-                  <h5><i class="fa-solid fa-circle-info"></i> Informasi Sistem Akademik</h5>
+                  <h5><i class="fa-solid fa-circle-info"></i> Informasi Sistem & Keterbatasan Penyimpanan</h5>
                   <ul>
-                    <li><strong>Aplikasi:</strong> SAFEWORK HSE v1.1.0 (Multi-Project Edition)</li>
-                    <li><strong>Mata Kuliah:</strong> Aplikasi Komputer Teknik Sipil</li>
-                    <li><strong>Program Studi:</strong> S1 Teknik Sipil (Semester 5)</li>
+                    <li><strong>Aplikasi:</strong> SAFEWORK HSE v2.0 (Multi-Role & Multi-Project Edition)</li>
+                    <li><strong>Mata Kuliah:</strong> Aplikasi Komputer Teknik Sipil (S1 Teknik Sipil — Semester 5)</li>
                     <li><strong>Acuan Regulasi:</strong> Permen PUPR No. 10/2021 (SMKK) & PP No. 50/2012 (SMK3)</li>
-                    <li><strong>Teknologi:</strong> HTML5, CSS3, JavaScript ES6+, Chart.js, LocalStorage</li>
+                    <li><strong>Mode Penyimpanan:</strong> <code>localStorage</code> Browser (Simulasi Lokal / GitHub Pages)</li>
+                    <li><strong>Catatan Multi-User Nyata:</strong> Untuk akses sinkron antarperangkat & autentikasi keamanan produksi, sistem siap diintegrasikan dengan backend seperti <strong>Firebase (Auth + Firestore)</strong> atau <strong>Supabase (Auth + PostgreSQL)</strong>.</li>
                   </ul>
                 </div>
+              </div>
+            </div>
+
+            <!-- Manajemen Akun Pengguna & Role (Khusus Admin) -->
+            <div class="card settings-full-row" id="adminUsersCard">
+              <div class="card-header">
+                <div>
+                  <h4><i class="fa-solid fa-users-gear"></i> Manajemen Akun Pengguna & Hak Akses Role (Simulasi Multi-Role)</h4>
+                  <p class="card-subtitle">Tambahkan pengguna baru, atur jabatan (HSE, Pelaksana, Owner, Project Manager, Admin), atau aktif/nonaktifkan akses login</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnOpenModalUser">
+                  <i class="fa-solid fa-user-plus"></i> Tambah Pengguna Baru
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Nama Lengkap</th>
+                      <th>Email / Username</th>
+                      <th>Jabatan / Role</th>
+                      <th>Lingkup Area</th>
+                      <th>Status Akun</th>
+                      <th class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableUsersTbody">
+                    <!-- Injected via JS -->
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -1688,7 +1872,8 @@
               <select id="temuanStatus" class="form-select" required>
                 <option value="Open">Open (Belum Ditindaklanjuti)</option>
                 <option value="In Progress">In Progress (Sedang Dikerjakan)</option>
-                <option value="Closed">Closed (Telah Selesai)</option>
+                <option value="Menunggu Verifikasi">Menunggu Verifikasi HSE</option>
+                <option value="Closed">Closed (Diverifikasi Selesai)</option>
               </select>
             </div>
             <div class="form-group col-half">
@@ -1997,6 +2182,131 @@
         <button type="button" class="btn btn-secondary" id="btnCancelConfirm">Batal</button>
         <button type="button" class="btn btn-danger" id="btnOkConfirm">Ya, Lanjutkan</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================
+       MODAL 11: TINDAK LANJUT PELAKSANA & VERIFIKASI HSE
+       ======================================================== -->
+  <div class="modal-overlay" id="modalTindakLanjut">
+    <div class="modal-container modal-md">
+      <div class="modal-header">
+        <h3 id="modalTindakLanjutTitle"><i class="fa-solid fa-wrench"></i> Tindak Lanjut & Verifikasi Temuan</h3>
+        <button class="btn-modal-close" id="btnCloseModalTindakLanjut">&times;</button>
+      </div>
+      <form id="formTindakLanjut">
+        <input type="hidden" id="tlTemuanId">
+        <div class="modal-body">
+          <div class="detail-box mb-3" id="tlTemuanSummary">
+            <!-- Summary injected via JS -->
+          </div>
+
+          <div class="form-group">
+            <label for="tlStatusSelect">Pembaruan Status Tindak Lanjut <span class="required">*</span></label>
+            <select id="tlStatusSelect" class="form-select-full" required>
+              <!-- Populated dynamically based on role -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tlCatatan">Catatan Tindakan Korektif Pelaksana <span class="required">*</span></label>
+            <textarea id="tlCatatan" class="form-textarea" rows="3" placeholder="Jelaskan langkah perbaikan yang telah atau sedang dilakukan di lapangan..." required></textarea>
+          </div>
+
+          <div class="form-group" id="tlFotoGroup">
+            <label for="tlFotoInput">Unggah Dokumentasi / Foto Bukti Penyelesaian (Opsional)</label>
+            <input type="file" id="tlFotoInput" class="form-input" accept="image/*">
+            <input type="hidden" id="tlFotoBase64">
+            <div class="evidence-preview-box" id="tlFotoPreviewBox" style="display:none;">
+              <img id="tlFotoPreviewImg" src="" alt="Bukti Penyelesaian">
+              <div class="mt-3">
+                <button type="button" class="btn btn-danger-outline btn-sm" id="btnRemoveTlFoto">
+                  <i class="fa-solid fa-trash"></i> Hapus Foto
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" id="tlVerifyGroup" style="display:none;">
+            <label for="tlVerifyNote">Catatan Verifikasi HSE Inspector</label>
+            <textarea id="tlVerifyNote" class="form-textarea" rows="2" placeholder="Catatan hasil pemeriksaan fisik lapangan oleh HSE sebelum menutup temuan..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelTindakLanjut">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveTindakLanjut">
+            <i class="fa-solid fa-check-circle"></i> Simpan Pembaruan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ========================================================
+       MODAL 12: FORM TAMBAH / EDIT AKUN PENGGUNA (KHUSUS ADMIN)
+       ======================================================== -->
+  <div class="modal-overlay" id="modalUser">
+    <div class="modal-container modal-md">
+      <div class="modal-header">
+        <h3 id="modalUserTitle"><i class="fa-solid fa-user-plus"></i> Tambah Pengguna Baru</h3>
+        <button class="btn-modal-close" id="btnCloseModalUser">&times;</button>
+      </div>
+      <form id="formUser">
+        <input type="hidden" id="userId">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group col-half">
+              <label for="userName">Nama Lengkap <span class="required">*</span></label>
+              <input type="text" id="userName" class="form-input" placeholder="Contoh: Andi Wijaya, S.T." required>
+            </div>
+            <div class="form-group col-half">
+              <label for="userEmail">Email / Username Login <span class="required">*</span></label>
+              <input type="text" id="userEmail" class="form-input" placeholder="Contoh: andi@safework.id" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-half">
+              <label for="userRole">Jabatan / Role Sistem <span class="required">*</span></label>
+              <select id="userRole" class="form-select-full" required>
+                <option value="hse">HSE / HSE Inspector</option>
+                <option value="pelaksana">Pelaksana / Site Engineer / Supervisor</option>
+                <option value="owner">Owner / Owner Representative</option>
+                <option value="pm">Project Manager / Pimpinan Proyek</option>
+                <option value="admin">Admin Sistem</option>
+              </select>
+            </div>
+            <div class="form-group col-half">
+              <label for="userPassword">Kata Sandi Simulasi <span class="required">*</span></label>
+              <input type="text" id="userPassword" class="form-input" value="123" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-half">
+              <label for="userAreaScope">Lingkup Area / Divisi</label>
+              <input type="text" id="userAreaScope" class="form-input" placeholder="Contoh: Lantai 4-8 / Struktur Baja">
+            </div>
+            <div class="form-group col-half">
+              <label for="userActive">Status Akun</label>
+              <select id="userActive" class="form-select-full">
+                <option value="true">Aktif (Dapat Login)</option>
+                <option value="false">Nonaktif (Akses Diblokir)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelUser">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveUser">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Akun Pengguna
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

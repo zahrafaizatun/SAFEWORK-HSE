@@ -15,8 +15,120 @@
     INSPECTIONS: 'SAFEWORK_INSPECTIONS_V1',
     RISKS: 'SAFEWORK_RISKS_V1',
     FINDINGS: 'SAFEWORK_FINDINGS_V1',
-    LEGACY_SETTINGS: 'SAFEWORK_SETTINGS_V1'
+    LEGACY_SETTINGS: 'SAFEWORK_SETTINGS_V1',
+    USERS: 'SAFEWORK_USERS_V1',
+    CURRENT_USER_ID: 'SAFEWORK_CURRENT_USER_ID_V1',
+    ACTIVITY_LOG: 'SAFEWORK_ACTIVITY_LOG_V1',
+    PM_NOTES: 'SAFEWORK_PM_NOTES_V1'
   };
+
+  // --- MULTI-ROLE DEFINITIONS & ACCESS MATRIX ---
+  const ROLE_CONFIG = {
+    hse: {
+      label: 'HSE Inspector',
+      shortLabel: 'HSE',
+      badgeClass: 'role-hse',
+      icon: 'fa-user-shield',
+      dashTitle: 'Dashboard Operasional K3 (HSE)',
+      dashDesc: 'Mengelola inspeksi K3, penilaian risiko HIRADC 5×5, penentuan PIC, serta verifikasi penutupan temuan lapangan.',
+      allowedPages: ['cover', 'login', 'dashboard', 'inspeksi', 'risiko', 'temuan', 'laporan'],
+      permissions: ['create_inspection', 'edit_inspection', 'delete_inspection', 'create_risk', 'edit_risk', 'delete_risk', 'create_finding', 'edit_finding', 'delete_finding', 'followup_finding', 'verify_finding', 'view_report', 'export_report', 'reset_demo']
+    },
+    pelaksana: {
+      label: 'Pelaksana / Site Engineer',
+      shortLabel: 'Pelaksana',
+      badgeClass: 'role-pelaksana',
+      icon: 'fa-hard-hat',
+      dashTitle: 'Dashboard Tindak Lanjut Pekerjaan Lapangan',
+      dashDesc: 'Melaporkan kondisi tidak aman, menindaklanjuti temuan K3, mengunggah bukti perbaikan, dan mengajukan verifikasi HSE.',
+      allowedPages: ['cover', 'login', 'dashboard', 'inspeksi', 'temuan'],
+      permissions: ['create_finding', 'followup_finding']
+    },
+    owner: {
+      label: 'Owner Representative',
+      shortLabel: 'Owner',
+      badgeClass: 'role-owner',
+      icon: 'fa-building-user',
+      dashTitle: 'Dashboard Monitoring Keselamatan Proyek',
+      dashDesc: 'Memantau indeks keselamatan proyek, statistik inspeksi, profil risiko, progres tindak lanjut, dan mencetak laporan K3.',
+      allowedPages: ['cover', 'login', 'dashboard', 'inspeksi', 'risiko', 'temuan', 'laporan'],
+      permissions: ['view_report', 'export_report']
+    },
+    pm: {
+      label: 'Project Manager',
+      shortLabel: 'PM',
+      badgeClass: 'role-pm',
+      icon: 'fa-user-tie',
+      dashTitle: 'Dashboard Evaluasi & Pengawasan Pimpinan Proyek',
+      dashDesc: 'Mengevaluasi kinerja HSE & pelaksana, memantau risiko Tinggi/Ekstrem, temuan overdue, dan menyetujui laporan proyek.',
+      allowedPages: ['cover', 'login', 'dashboard', 'inspeksi', 'risiko', 'temuan', 'laporan'],
+      permissions: ['view_report', 'export_report', 'pm_approve_report']
+    },
+    admin: {
+      label: 'Admin Sistem',
+      shortLabel: 'Admin',
+      badgeClass: 'role-admin',
+      icon: 'fa-users-gear',
+      dashTitle: 'Dashboard Pengaturan Sistem & Manajemen Akun',
+      dashDesc: 'Mengelola akun pengguna, mengatur hak akses role, identitas proyek konstruksi, serta backup & restore data.',
+      allowedPages: ['cover', 'login', 'dashboard', 'laporan', 'pengaturan'],
+      permissions: ['manage_users', 'manage_projects', 'view_report', 'export_report', 'reset_demo']
+    }
+  };
+
+  // --- DEFAULT SIMULATED DEMO USERS (5 ROLES) ---
+  const DEFAULT_USERS = [
+    {
+      id: 'usr_hse_1',
+      name: 'Zahra Faizatun Najma',
+      email: 'hse@safework.id',
+      password: '123',
+      role: 'hse',
+      areaScope: 'Seluruh Area Proyek',
+      active: true,
+      createdAt: '2026-10-01'
+    },
+    {
+      id: 'usr_pelaksana_1',
+      name: 'Budi Santoso, S.T.',
+      email: 'pelaksana@safework.id',
+      password: '123',
+      role: 'pelaksana',
+      areaScope: 'Struktur, Pembesian & Perancah',
+      active: true,
+      createdAt: '2026-10-01'
+    },
+    {
+      id: 'usr_owner_1',
+      name: 'Ir. Ratna Dewi, M.M.',
+      email: 'owner@safework.id',
+      password: '123',
+      role: 'owner',
+      areaScope: 'Perwakilan Pemilik Proyek',
+      active: true,
+      createdAt: '2026-10-01'
+    },
+    {
+      id: 'usr_pm_1',
+      name: 'Ir. Hendra Pratama, S.T., M.T.',
+      email: 'pm@safework.id',
+      password: '123',
+      role: 'pm',
+      areaScope: 'Pimpinan Keseluruhan Proyek',
+      active: true,
+      createdAt: '2026-10-01'
+    },
+    {
+      id: 'usr_admin_1',
+      name: 'Rizky Pratama',
+      email: 'admin@safework.id',
+      password: '123',
+      role: 'admin',
+      areaScope: 'Administrasi Sistem & Proyek',
+      active: true,
+      createdAt: '2026-10-01'
+    }
+  ];
 
   // --- STANDARD CHECKLIST ITEMS (CIVIL ENGINEERING CONSTRUCTION) ---
   const STANDARD_CHECKLIST_TEMPLATE = [
@@ -659,7 +771,13 @@
     inspections: [],
     risks: [],
     findings: [],
-    currentPage: 'dashboard',
+    users: [],
+    currentUserId: null,
+    activityLogs: [],
+    pmNotes: {},
+    currentPage: 'cover',
+    intendedPage: null,
+    activeModalChecklist: [],
     charts: {
       category: null,
       monthly: null
@@ -687,6 +805,271 @@
     }
   }
 
+  // --- ROLE & AUTH HELPERS (SIMULASI MULTI-ROLE LOCALSTORAGE) ---
+  function getCurrentUser() {
+    if (!state.currentUserId) return null;
+    const found = state.users.find(u => u.id === state.currentUserId && u.active !== false);
+    return found || null;
+  }
+
+  function getCurrentRole() {
+    const user = getCurrentUser();
+    return user ? user.role : null;
+  }
+
+  function getRoleMeta(role) {
+    return ROLE_CONFIG[role] || ROLE_CONFIG.hse;
+  }
+
+  function hasPermission(perm) {
+    const role = getCurrentRole();
+    if (!role) return false;
+    const cfg = ROLE_CONFIG[role];
+    return cfg ? cfg.permissions.includes(perm) : false;
+  }
+
+  function canAccessPage(pageId) {
+    if (pageId === 'cover' || pageId === 'login') return true;
+    const role = getCurrentRole();
+    if (!role) return false;
+    const cfg = ROLE_CONFIG[role];
+    return cfg ? cfg.allowedPages.includes(pageId) : false;
+  }
+
+  function logActivity(moduleName, actionLabel, detailText) {
+    const user = getCurrentUser();
+    const entry = {
+      id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      timestamp: new Date().toISOString(),
+      projectId: state.activeProjectId,
+      actorName: user ? user.name : 'Sistem',
+      actorRole: user ? getRoleMeta(user.role).label : 'System',
+      module: moduleName,
+      action: actionLabel,
+      detail: detailText
+    };
+    state.activityLogs.unshift(entry);
+    if (state.activityLogs.length > 120) {
+      state.activityLogs = state.activityLogs.slice(0, 120);
+    }
+    saveToStorage(STORAGE_KEYS.ACTIVITY_LOG, state.activityLogs);
+  }
+
+  function createHistoryEntry(actionLabel, fromStatus, toStatus, picName, noteText) {
+    const user = getCurrentUser();
+    return {
+      id: 'hist_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      timestamp: new Date().toISOString(),
+      actorName: user ? user.name : 'Sistem',
+      actorRole: user ? getRoleMeta(user.role).label : 'System',
+      action: actionLabel,
+      fromStatus: fromStatus || '-',
+      toStatus: toStatus || '-',
+      pic: picName || '-',
+      note: noteText || ''
+    };
+  }
+
+  function enterApplication() {
+    const user = getCurrentUser();
+    if (user) {
+      navigateTo('dashboard');
+    } else {
+      state.intendedPage = 'dashboard';
+      navigateTo('login');
+    }
+  }
+
+  function loginAsUser(userId) {
+    const target = state.users.find(u => u.id === userId);
+    if (!target) {
+      showToast('Akun pengguna tidak ditemukan!', 'error');
+      return;
+    }
+    if (target.active === false) {
+      showToast(`Akun "${target.name}" sedang dinonaktifkan oleh Admin!`, 'error');
+      return;
+    }
+
+    state.currentUserId = target.id;
+    saveToStorage(STORAGE_KEYS.CURRENT_USER_ID, state.currentUserId);
+    logActivity('Autentikasi', 'Login Role', `Masuk sebagai ${target.name} (${getRoleMeta(target.role).label})`);
+
+    applySettingsToUI();
+    applyRolePermissionsUI();
+
+    const dest = (state.intendedPage && canAccessPage(state.intendedPage)) ? state.intendedPage : 'dashboard';
+    state.intendedPage = null;
+    navigateTo(dest);
+    renderAllViews();
+
+    showToast(`Selamat datang, ${target.name} (${getRoleMeta(target.role).label})`, 'success');
+  }
+
+  function handleLoginSubmit(e) {
+    e.preventDefault();
+    const emailVal = (document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
+    const passVal = document.getElementById('loginPassword')?.value || '';
+
+    const matched = state.users.find(u =>
+      u.email.toLowerCase() === emailVal || u.name.toLowerCase() === emailVal
+    );
+
+    if (!matched || matched.password !== passVal) {
+      showToast('Email/username atau kata sandi salah! (Kata sandi demo default: 123)', 'error');
+      return;
+    }
+    if (matched.active === false) {
+      showToast('Akun Anda dinonaktifkan oleh Admin Sistem. Hubungi Admin proyek.', 'error');
+      return;
+    }
+
+    loginAsUser(matched.id);
+  }
+
+  function logoutUser() {
+    const user = getCurrentUser();
+    if (user) {
+      logActivity('Autentikasi', 'Logout', `${user.name} keluar dari sesi`);
+    }
+    state.currentUserId = null;
+    state.intendedPage = null;
+    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER_ID);
+    applySettingsToUI();
+    applyRolePermissionsUI();
+    renderLoginAccounts();
+    navigateTo('login');
+    showToast('Anda telah keluar dari sesi akun.', 'info');
+  }
+
+  function renderLoginAccounts() {
+    const container = document.getElementById('loginDemoAccountsGrid');
+    if (!container) return;
+
+    container.innerHTML = state.users.map(u => {
+      const meta = getRoleMeta(u.role);
+      const isDisabled = u.active === false;
+      return `
+        <button type="button" class="demo-account-card" ${isDisabled ? 'disabled' : ''} onclick="app.loginAsUser('${u.id}')">
+          <div class="demo-acc-top">
+            <span class="role-badge ${meta.badgeClass}"><i class="fa-solid ${meta.icon}"></i> ${escapeHtml(meta.label)}</span>
+            ${isDisabled
+              ? '<span class="badge badge-danger">Nonaktif</span>'
+              : '<span class="badge badge-success">Aktif</span>'}
+          </div>
+          <div class="demo-acc-name">${escapeHtml(u.name)}</div>
+          <div class="demo-acc-email">${escapeHtml(u.email)} • sandi: ${escapeHtml(u.password)}</div>
+          <div class="demo-acc-desc">${escapeHtml(u.areaScope || meta.dashDesc)}</div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function applyRolePermissionsUI() {
+    const user = getCurrentUser();
+    const role = user ? user.role : null;
+    const meta = role ? getRoleMeta(role) : null;
+
+    // Cover Auth Status Badge
+    const coverAuthText = document.getElementById('coverAuthStatusText');
+    if (coverAuthText) {
+      coverAuthText.textContent = user
+        ? `Aktif: ${user.name} (${meta.shortLabel})`
+        : 'SMKK Permen PUPR No. 10/2021 • Belum Login';
+    }
+
+    // Sidebar & Header User Identity
+    const elSideUser = document.getElementById('sidebarUserName');
+    const elSideRole = document.getElementById('sidebarUserRole');
+    const elSideBadge = document.getElementById('sidebarUserRoleBadge');
+    const elHeadName = document.getElementById('headerUserName');
+    const elHeadRole = document.getElementById('headerUserRole');
+    const elHeadBadge = document.getElementById('headerUserRoleBadge');
+
+    if (user && meta) {
+      if (elSideUser) elSideUser.textContent = user.name;
+      if (elSideRole) elSideRole.textContent = user.areaScope || meta.label;
+      if (elSideBadge) {
+        elSideBadge.className = `role-badge ${meta.badgeClass}`;
+        elSideBadge.textContent = meta.shortLabel;
+      }
+      if (elHeadName) elHeadName.textContent = user.name;
+      if (elHeadRole) elHeadRole.textContent = meta.label;
+      if (elHeadBadge) {
+        elHeadBadge.className = `role-badge ${meta.badgeClass}`;
+        elHeadBadge.textContent = meta.shortLabel;
+      }
+    }
+
+    // Sidebar Menu Filtering based on Role
+    document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+      const page = link.dataset.page;
+      const li = link.closest('li');
+      if (!li) return;
+      if (!user && page !== 'cover') {
+        li.style.display = 'none';
+      } else {
+        li.style.display = canAccessPage(page) ? '' : 'none';
+      }
+    });
+
+    // Hide empty nav group labels
+    document.querySelectorAll('.sidebar-nav .nav-group-label').forEach(label => {
+      const nextUl = label.nextElementSibling;
+      if (nextUl && nextUl.classList.contains('nav-menu-list')) {
+        const hasVisible = Array.from(nextUl.children).some(li => li.style.display !== 'none');
+        label.style.display = hasVisible ? '' : 'none';
+      }
+    });
+
+    // Action Buttons Visibility by Permission
+    const toggleBtn = (id, allowed) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = allowed ? '' : 'none';
+    };
+
+    toggleBtn('btnOpenModalInspeksi', hasPermission('create_inspection'));
+    toggleBtn('btnOpenModalRisiko', hasPermission('create_risk'));
+    toggleBtn('btnOpenModalTemuan', hasPermission('create_finding'));
+    toggleBtn('btnQuickAddFinding', hasPermission('create_finding'));
+    toggleBtn('btnHeaderNewProject', hasPermission('manage_projects'));
+    toggleBtn('btnSwitchAddNew', hasPermission('manage_projects'));
+    toggleBtn('dashManageIdentityBtn', hasPermission('manage_projects'));
+    toggleBtn('btnOpenModalNewProject', hasPermission('manage_projects'));
+    toggleBtn('btnResetDataDemo', hasPermission('reset_demo'));
+    toggleBtn('btnResetDemoSettings', hasPermission('reset_demo'));
+    toggleBtn('adminUsersCard', hasPermission('manage_users'));
+
+    // Customize label for Pelaksana reporting unsafe conditions
+    const btnOpenTemuan = document.getElementById('btnOpenModalTemuan');
+    if (btnOpenTemuan && role === 'pelaksana') {
+      btnOpenTemuan.innerHTML = '<i class="fa-solid fa-plus"></i> Lapor Kondisi Tidak Aman';
+    } else if (btnOpenTemuan) {
+      btnOpenTemuan.innerHTML = '<i class="fa-solid fa-plus"></i> Catat Temuan Baru';
+    }
+
+    const btnQuick = document.getElementById('btnQuickAddFinding');
+    if (btnQuick) {
+      const txt = btnQuick.querySelector('.btn-text');
+      if (txt) txt.textContent = role === 'pelaksana' ? 'Lapor Bahaya' : 'Temuan Baru';
+    }
+
+    // Settings Form Readonly lock if non-admin
+    const formSettings = document.getElementById('formSettings');
+    if (formSettings) {
+      const canManageProj = hasPermission('manage_projects');
+      formSettings.querySelectorAll('input, select, button[type="submit"]').forEach(ctrl => {
+        ctrl.disabled = !canManageProj;
+      });
+    }
+
+    // PM Approval Form visibility
+    const formPm = document.getElementById('formPmApproval');
+    if (formPm) {
+      formPm.style.display = hasPermission('pm_approve_report') ? 'block' : 'none';
+    }
+  }
+
   // --- PROJECT ACCESSORS & HELPERS ---
   function getActiveProject() {
     const found = state.projects.find(p => p.id === state.activeProjectId);
@@ -708,13 +1091,44 @@
     return state.findings.filter(f => (f.projectId || defaultId) === projId);
   }
 
+  function getFindingOverdueInfo(item) {
+    if (!item || item.status === 'Closed' || !item.target) {
+      return { isOverdue: false, daysLate: 0 };
+    }
+    const todayStr = getTodayIsoDate();
+    if (item.target < todayStr) {
+      const diffMs = new Date(todayStr) - new Date(item.target);
+      const days = Math.max(1, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+      return { isOverdue: true, daysLate: days };
+    }
+    return { isOverdue: false, daysLate: 0 };
+  }
+
   // --- INITIALIZE APPLICATION ---
   function initApp() {
-    // 1. Load Projects & Active Project
+    // 1. Load Users & Auth Session
+    const storedUsers = loadFromStorage(STORAGE_KEYS.USERS, null);
+    if (!storedUsers || storedUsers.length === 0) {
+      state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+      saveToStorage(STORAGE_KEYS.USERS, state.users);
+    } else {
+      state.users = storedUsers;
+    }
+
+    const storedUserId = loadFromStorage(STORAGE_KEYS.CURRENT_USER_ID, null);
+    if (storedUserId && state.users.some(u => u.id === storedUserId && u.active !== false)) {
+      state.currentUserId = storedUserId;
+    } else {
+      state.currentUserId = null;
+    }
+
+    state.activityLogs = loadFromStorage(STORAGE_KEYS.ACTIVITY_LOG, []);
+    state.pmNotes = loadFromStorage(STORAGE_KEYS.PM_NOTES, {});
+
+    // 2. Load Projects & Active Project
     let storedProjects = loadFromStorage(STORAGE_KEYS.PROJECTS, null);
 
     if (!storedProjects || storedProjects.length === 0) {
-      // Check for legacy single-setting migration
       const legacySettings = loadFromStorage(STORAGE_KEYS.LEGACY_SETTINGS, null);
       if (legacySettings && legacySettings.projectName) {
         const migratedProject = {
@@ -745,13 +1159,12 @@
       saveToStorage(STORAGE_KEYS.ACTIVE_PROJECT_ID, state.activeProjectId);
     }
 
-    // 2. Load Inspections (with backward compatibility)
+    // 3. Load Inspections (with backward compatibility)
     const storedInspections = loadFromStorage(STORAGE_KEYS.INSPECTIONS, null);
     if (!storedInspections || storedInspections.length === 0) {
       state.inspections = JSON.parse(JSON.stringify(DEFAULT_INSPECTIONS));
       saveToStorage(STORAGE_KEYS.INSPECTIONS, state.inspections);
     } else {
-      // Ensure all historical records have projectId
       state.inspections = storedInspections.map(i => ({
         ...i,
         projectId: i.projectId || state.projects[0].id,
@@ -760,7 +1173,7 @@
       }));
     }
 
-    // 3. Load Risks (with backward compatibility)
+    // 4. Load Risks (with backward compatibility)
     const storedRisks = loadFromStorage(STORAGE_KEYS.RISKS, null);
     if (!storedRisks || storedRisks.length === 0) {
       state.risks = JSON.parse(JSON.stringify(DEFAULT_RISKS));
@@ -774,36 +1187,49 @@
       }));
     }
 
-    // 4. Load Findings (with backward compatibility)
+    // 5. Load Findings (with backward compatibility + history)
     const storedFindings = loadFromStorage(STORAGE_KEYS.FINDINGS, null);
     if (!storedFindings || storedFindings.length === 0) {
-      state.findings = JSON.parse(JSON.stringify(DEFAULT_FINDINGS));
+      state.findings = JSON.parse(JSON.stringify(DEFAULT_FINDINGS)).map(f => ({
+        ...f,
+        history: f.history || [createHistoryEntry('Temuan Dicatat', '-', f.status, f.pic, 'Data awal simulasi proyek')]
+      }));
       saveToStorage(STORAGE_KEYS.FINDINGS, state.findings);
     } else {
       state.findings = storedFindings.map(f => ({
         ...f,
         projectId: f.projectId || state.projects[0].id,
         projectName: f.projectName || state.projects[0].projectName,
-        projectLocation: f.projectLocation || `${state.projects[0].city}, ${state.projects[0].province}`
+        projectLocation: f.projectLocation || `${state.projects[0].city}, ${state.projects[0].province}`,
+        history: Array.isArray(f.history) && f.history.length > 0
+          ? f.history
+          : [{ id: 'hist_legacy_' + f.id, timestamp: (f.tanggal || getTodayIsoDate()) + 'T08:00:00', actorName: 'HSE System', actorRole: 'HSE Inspector', action: 'Temuan Tercatat', fromStatus: '-', toStatus: f.status, pic: f.pic, note: 'Catatan historis' }]
       }));
     }
 
-    // 5. Update UI for Active Project
+    // 6. Update UI for Active Project & Auth Role
     applySettingsToUI();
+    renderLoginAccounts();
+    applyRolePermissionsUI();
 
-    // 6. Start Live Clock
+    // 7. Start Live Clock
     startLiveClock();
 
-    // 7. Setup Event Listeners
+    // 8. Setup Event Listeners
     setupEventListeners();
 
-    // 8. Navigation Route
+    // 9. Navigation Route
     const hash = window.location.hash.replace('#', '');
-    const validPages = ['cover', 'dashboard', 'inspeksi', 'risiko', 'temuan', 'laporan', 'pengaturan'];
+    const validPages = ['cover', 'login', 'dashboard', 'inspeksi', 'risiko', 'temuan', 'laporan', 'pengaturan'];
     const initialPage = validPages.includes(hash) ? hash : 'cover';
-    navigateTo(initialPage);
+    if (initialPage !== 'cover' && initialPage !== 'login' && !getCurrentUser()) {
+      state.intendedPage = initialPage;
+      navigateTo('login');
+    } else {
+      navigateTo(initialPage);
+    }
 
-    // 9. Initial Render
+    // 10. Initial Render
     renderAllViews();
   }
 
@@ -821,7 +1247,8 @@
     if (elSidebarProject) elSidebarProject.textContent = p.projectName;
     if (elSidebarType) elSidebarType.textContent = p.projectType || 'Konstruksi';
     if (elSidebarLoc) elSidebarLoc.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(p.city || p.province || 'Indonesia')}`;
-    if (elSidebarUser) elSidebarUser.textContent = p.hseOfficer || 'Zahra Faizatun N.';
+    const curUser = getCurrentUser();
+    if (elSidebarUser) elSidebarUser.textContent = curUser ? curUser.name : (p.hseOfficer || 'Zahra Faizatun N.');
 
     // Header Project Quick Switcher
     const headerProjSelect = document.getElementById('headerProjectSelector');
@@ -1209,14 +1636,22 @@
 
   // --- NAVIGATION (SPA CONTROLLER) ---
   function navigateTo(pageId) {
+    // Redirect unauthenticated protected routes to login
+    if (pageId !== 'cover' && pageId !== 'login' && !getCurrentUser()) {
+      state.intendedPage = pageId;
+      pageId = 'login';
+    } else if (pageId !== 'cover' && pageId !== 'login' && !canAccessPage(pageId)) {
+      showToast('Akses ditolak: jabatan Anda tidak memiliki izin membuka halaman ini.', 'warning');
+      pageId = 'dashboard';
+    }
+
     state.currentPage = pageId;
 
-    // Toggle full-screen cover mode layout
+    // Toggle full-screen cover/auth mode layout
     const appLayout = document.querySelector('.app-layout');
-    if (pageId === 'cover') {
-      if (appLayout) appLayout.classList.add('in-cover-mode');
-    } else {
-      if (appLayout) appLayout.classList.remove('in-cover-mode');
+    if (appLayout) {
+      appLayout.classList.toggle('in-cover-mode', pageId === 'cover');
+      appLayout.classList.toggle('in-auth-mode', pageId === 'login');
     }
 
     // Update Navigation links in sidebar
@@ -1241,21 +1676,23 @@
     // Update Header Titles
     const titleMap = {
       cover: 'Beranda / Welcome - SAFEWORK HSE',
-      dashboard: 'Dashboard K3 Konstruksi',
+      login: 'Masuk Akun Multi-Role - SAFEWORK HSE',
+      dashboard: getCurrentRole() ? getRoleMeta(getCurrentRole()).dashTitle : 'Dashboard K3 Konstruksi',
       inspeksi: 'Modul Inspeksi K3 Lapangan',
       risiko: 'Penilaian Risiko (HIRADC 5×5)',
       temuan: 'Laporan Temuan K3 (Unsafe Act & Condition)',
       laporan: 'Laporan Rekapitulasi & Kinerja K3',
-      pengaturan: 'Pengaturan Lokasi & Identitas Proyek'
+      pengaturan: 'Pengaturan Proyek & Manajemen Akun'
     };
 
     const breadcrumbMap = {
+      login: 'Login Role',
       dashboard: 'Dashboard',
       inspeksi: 'Inspeksi K3',
       risiko: 'Penilaian Risiko',
       temuan: 'Temuan K3',
       laporan: 'Laporan Rekapitulasi',
-      pengaturan: 'Pengaturan Proyek'
+      pengaturan: 'Pengaturan & Akun'
     };
 
     const pageTitleEl = document.getElementById('pageTitle');
@@ -1267,7 +1704,9 @@
     closeMobileSidebar();
 
     // Specific refresh actions
-    if (pageId === 'dashboard') {
+    if (pageId === 'login') {
+      renderLoginAccounts();
+    } else if (pageId === 'dashboard') {
       renderDashboard();
     } else if (pageId === 'inspeksi') {
       renderTableInspeksi();
@@ -1277,6 +1716,9 @@
       renderTableTemuan();
     } else if (pageId === 'laporan') {
       renderReportView();
+    } else if (pageId === 'pengaturan') {
+      renderProjectsTable();
+      renderUsersTable();
     }
 
     if (window.location.hash !== `#${pageId}`) {
@@ -1287,25 +1729,40 @@
   function closeMobileSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
-    if (sidebar) sidebar.classList.remove('show');
-    if (overlay) overlay.classList.remove('show');
+    if (sidebar) {
+      sidebar.classList.remove('active');
+      sidebar.classList.remove('show');
+    }
+    if (overlay) {
+      overlay.classList.remove('active');
+      overlay.classList.remove('show');
+    }
   }
 
   function openMobileSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
-    if (sidebar) sidebar.classList.add('show');
-    if (overlay) overlay.classList.add('show');
+    if (sidebar) {
+      sidebar.classList.add('active');
+      sidebar.classList.add('show');
+    }
+    if (overlay) {
+      overlay.classList.add('active');
+      overlay.classList.add('show');
+    }
   }
 
   // --- RENDER ALL VIEWS & COUNTS ---
   function renderAllViews() {
+    applyRolePermissionsUI();
     updateBadges();
     renderDashboard();
     renderTableInspeksi();
     renderTableRisiko();
     renderTableTemuan();
     renderReportView();
+    renderUsersTable();
+    renderLoginAccounts();
     if (window.lucide && typeof lucide.createIcons === 'function') {
       try { lucide.createIcons(); } catch (e) { /* ignore */ }
     }
@@ -1316,7 +1773,7 @@
     const curFnd = getProjectFindings();
 
     const totalInspeksi = curIns.length;
-    const openTemuan = curFnd.filter(f => f.status === 'Open' || f.status === 'In Progress').length;
+    const openTemuan = curFnd.filter(f => f.status !== 'Closed').length;
 
     const bIns = document.getElementById('badgeInspeksiCount');
     const bTem = document.getElementById('badgeTemuanOpenCount');
@@ -1326,12 +1783,28 @@
   }
 
   // ==========================================================================
-  // 1. DASHBOARD MODULE (ISOLATED TO ACTIVE PROJECT)
+  // 1. DASHBOARD MODULE (ROLE-ADAPTIVE & ISOLATED TO ACTIVE PROJECT)
   // ==========================================================================
   function renderDashboard() {
     const inspections = getProjectInspections();
     const findings = getProjectFindings();
     const risks = getProjectRisks();
+    const role = getCurrentRole() || 'hse';
+    const user = getCurrentUser();
+    const meta = getRoleMeta(role);
+
+    // Role Banner Update
+    const bannerIcon = document.getElementById('roleBannerIcon');
+    const bannerTitle = document.getElementById('roleBannerTitle');
+    const bannerBadge = document.getElementById('roleBannerBadge');
+    const bannerDesc = document.getElementById('roleBannerDesc');
+    if (bannerIcon) bannerIcon.innerHTML = `<i class="fa-solid ${meta.icon}"></i>`;
+    if (bannerTitle) bannerTitle.textContent = meta.dashTitle;
+    if (bannerBadge) {
+      bannerBadge.className = `role-badge ${meta.badgeClass}`;
+      bannerBadge.textContent = user ? `${meta.label} • ${user.name}` : meta.label;
+    }
+    if (bannerDesc) bannerDesc.textContent = meta.dashDesc;
 
     // Counts
     const totalInspeksi = inspections.length;
@@ -1339,8 +1812,10 @@
     const insFollowUp = inspections.filter(i => i.status === 'Perlu Tindak Lanjut').length;
 
     const totalTemuan = findings.length;
-    const temuanOpen = findings.filter(f => f.status === 'Open' || f.status === 'In Progress').length;
+    const temuanOpen = findings.filter(f => f.status !== 'Closed').length;
     const temuanClosed = findings.filter(f => f.status === 'Closed').length;
+    const temuanVerify = findings.filter(f => f.status === 'Menunggu Verifikasi').length;
+    const overdueCount = findings.filter(f => getFindingOverdueInfo(f).isOverdue).length;
     const resolutionRate = totalTemuan > 0 ? Math.round((temuanClosed / totalTemuan) * 100) : 100;
 
     // DOM Updates
@@ -1356,7 +1831,13 @@
     if (elSubIns) elSubIns.textContent = `${insSelesai} selesai, ${insFollowUp} tindak lanjut`;
     if (elTotTem) elTotTem.textContent = totalTemuan;
     if (elTemOpen) elTemOpen.textContent = temuanOpen;
-    if (elSubTemOpen) elSubTemOpen.textContent = temuanOpen > 0 ? `${temuanOpen} memerlukan tindakan segera` : 'Semua temuan terselesaikan';
+    if (elSubTemOpen) {
+      if (overdueCount > 0) {
+        elSubTemOpen.textContent = `${overdueCount} melewati target (Overdue) • ${temuanVerify} tunggu verifikasi`;
+      } else {
+        elSubTemOpen.textContent = temuanOpen > 0 ? `${temuanOpen} memerlukan tindak lanjut` : 'Semua temuan terselesaikan';
+      }
+    }
     if (elTemClosed) elTemClosed.textContent = temuanClosed;
     if (elSubRes) elSubRes.textContent = `Tingkat resolusi: ${resolutionRate}%`;
 
@@ -1378,7 +1859,7 @@
 
     // Safety Banner calculation
     const safetyScoreEl = document.getElementById('dashSafetyScore');
-    const bannerBadge = document.getElementById('bannerSafetyStatusBadge');
+    const safetyBadgeEl = document.getElementById('bannerSafetyStatusBadge');
     const bannerMsg = document.getElementById('bannerSafetyMessage');
 
     let safetyIndex = 100;
@@ -1388,28 +1869,245 @@
 
     if (safetyScoreEl) safetyScoreEl.textContent = `${safetyIndex}%`;
 
-    if (bannerBadge && bannerMsg) {
+    if (safetyBadgeEl && bannerMsg) {
       if (totalTemuan === 0 && totalInspeksi === 0) {
-        bannerBadge.className = 'badge badge-info';
-        bannerBadge.textContent = 'PROYEK BARU';
-        bannerMsg.textContent = 'Belum ada catatan inspeksi dan temuan di proyek ini. Anda dapat mulai mencatat inspeksi K3 pertama.';
+        safetyBadgeEl.className = 'badge badge-info';
+        safetyBadgeEl.textContent = 'PROYEK BARU';
+        bannerMsg.textContent = 'Belum ada catatan inspeksi dan temuan di proyek ini. Mulai catat inspeksi K3 pertama.';
       } else if (temuanOpen === 0) {
-        bannerBadge.className = 'badge badge-success';
-        bannerBadge.textContent = 'SANGAT BAIK / KONDUSIF';
-        bannerMsg.textContent = 'Semua temuan keselamatan telah berhasil ditindaklanjuti. Proyek beroperasi dalam kondisi aman optimal.';
+        safetyBadgeEl.className = 'badge badge-success';
+        safetyBadgeEl.textContent = 'SANGAT BAIK / KONDUSIF';
+        bannerMsg.textContent = 'Semua temuan keselamatan telah berhasil ditindaklanjuti dan diverifikasi. Proyek beroperasi aman optimal.';
+      } else if (overdueCount > 0) {
+        safetyBadgeEl.className = 'badge badge-danger';
+        safetyBadgeEl.textContent = `PERHATIAN: ${overdueCount} OVERDUE`;
+        bannerMsg.textContent = `Terdapat ${overdueCount} temuan K3 yang melewati batas target penyelesaian! Segera lakukan percepatan mitigasi.`;
       } else if (temuanOpen <= 2) {
-        bannerBadge.className = 'badge badge-info';
-        bannerBadge.textContent = 'TERKENDALI';
-        bannerMsg.textContent = `Tingkat penyelesaian temuan mencapai ${resolutionRate}%. Ada ${temuanOpen} temuan yang sedang dalam mitigasi lapangan.`;
+        safetyBadgeEl.className = 'badge badge-info';
+        safetyBadgeEl.textContent = 'TERKENDALI';
+        bannerMsg.textContent = `Tingkat penyelesaian temuan mencapai ${resolutionRate}%. Ada ${temuanOpen} temuan yang sedang dalam proses tindak lanjut.`;
       } else {
-        bannerBadge.className = 'badge badge-warning';
-        bannerBadge.textContent = 'PERHATIAN KHUSUS';
-        bannerMsg.textContent = `Terdapat ${temuanOpen} temuan ketidaksesuaian K3 yang masih terbuka. Mandor dan PIC lapangan wajib mempercepat perbaikan.`;
+        safetyBadgeEl.className = 'badge badge-warning';
+        safetyBadgeEl.textContent = 'PERHATIAN KHUSUS';
+        bannerMsg.textContent = `Terdapat ${temuanOpen} temuan ketidaksesuaian K3 yang masih terbuka. Pelaksana wajib mempercepat perbaikan.`;
       }
     }
 
+    renderRoleSpecificWidget(role, inspections, findings, risks);
+    renderDashboardQuickActions(role);
     renderRecentFindingsTable();
     updateDashboardCharts();
+  }
+
+  function renderRoleSpecificWidget(role, inspections, findings, risks) {
+    const container = document.getElementById('roleSpecificWidget');
+    if (!container) return;
+
+    const activeProj = getActiveProject();
+
+    if (role === 'hse') {
+      const needVerify = findings.filter(f => f.status === 'Menunggu Verifikasi');
+      const overdueItems = findings.filter(f => getFindingOverdueInfo(f).isOverdue);
+      container.innerHTML = `
+        <div class="card" style="border-left: 4px solid var(--accent-k3-red); margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <h4><i class="fa-solid fa-clipboard-check text-danger"></i> Fokus Kerja HSE Inspector: Antrean Verifikasi & Overdue</h4>
+              <p class="card-subtitle">${needVerify.length} temuan diajukan Pelaksana untuk verifikasi • ${overdueItems.length} temuan melewati target</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.openModalInspeksi()">
+              <i class="fa-solid fa-plus"></i> Inspeksi Baru
+            </button>
+          </div>
+          ${needVerify.length > 0 ? `
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>No. Temuan</th><th>Area</th><th>PIC Pelaksana</th><th>Status</th><th>Aksi HSE</th></tr></thead>
+                <tbody>
+                  ${needVerify.map(item => `
+                    <tr>
+                      <td><strong class="font-mono">${escapeHtml(item.no)}</strong></td>
+                      <td>${escapeHtml(item.area)}</td>
+                      <td>${escapeHtml(item.pic)}</td>
+                      <td><span class="status-badge status-verify">Menunggu Verifikasi</span></td>
+                      <td>
+                        <button class="btn btn-success btn-sm" onclick="app.openModalTindakLanjut('${item.id}')">
+                          <i class="fa-solid fa-check-double"></i> Verifikasi HSE
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<p class="text-sm text-muted" style="margin:0;"><i class="fa-solid fa-circle-check text-success"></i> Tidak ada antrean temuan menunggu verifikasi HSE saat ini.</p>`}
+        </div>
+      `;
+    } else if (role === 'pelaksana') {
+      const pendingTasks = findings.filter(f => f.status !== 'Closed');
+      container.innerHTML = `
+        <div class="card" style="border-left: 4px solid var(--info-blue); margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <h4><i class="fa-solid fa-hard-hat text-primary"></i> Daftar Tindak Lanjut Pekerjaan Lapangan (Pelaksana)</h4>
+              <p class="card-subtitle">Tindak lanjuti temuan, unggah foto dokumentasi perbaikan, dan ajukan verifikasi ke HSE</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.openModalTemuan()">
+              <i class="fa-solid fa-plus"></i> Lapor Kondisi Tidak Aman
+            </button>
+          </div>
+          ${pendingTasks.length > 0 ? `
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>No. Temuan</th><th>Area Pekerjaan</th><th>PIC</th><th>Target</th><th>Status</th><th>Tindak Lanjut</th></tr></thead>
+                <tbody>
+                  ${pendingTasks.slice(0, 5).map(item => {
+                    const ov = getFindingOverdueInfo(item);
+                    return `
+                      <tr>
+                        <td><strong class="font-mono">${escapeHtml(item.no)}</strong></td>
+                        <td>${escapeHtml(item.area)}</td>
+                        <td>${escapeHtml(item.pic)}</td>
+                        <td>${formatDateIndo(item.target)} ${ov.isOverdue ? `<span class="badge-overdue">OVERDUE +${ov.daysLate}h</span>` : ''}</td>
+                        <td><span class="status-badge ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span></td>
+                        <td>
+                          ${item.status === 'Menunggu Verifikasi'
+                            ? '<span class="text-xs text-muted">Menunggu Verifikasi HSE</span>'
+                            : `<button class="btn btn-secondary btn-sm" onclick="app.openModalTindakLanjut('${item.id}')"><i class="fa-solid fa-wrench"></i> Tindak Lanjuti</button>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<p class="text-sm text-muted" style="margin:0;">Semua temuan K3 pada proyek ini sudah selesai (Closed).</p>`}
+        </div>
+      `;
+    } else if (role === 'owner') {
+      const pmStatus = state.pmNotes[activeProj.id]?.status || 'Menunggu Review';
+      const openCount = findings.filter(f => f.status !== 'Closed').length;
+      const highExt = findings.filter(f => f.risiko === 'Tinggi' || f.risiko === 'Ekstrem').length;
+      container.innerHTML = `
+        <div class="card" style="border-left: 4px solid var(--safety-green); margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <h4><i class="fa-solid fa-building-user text-success"></i> Ringkasan Monitoring Keselamatan (Owner Representative)</h4>
+              <p class="card-subtitle">Pemantauan kepatuhan SMK3 kontraktor pelaksana (Mode Read-Only)</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.navigateTo('laporan')">
+              <i class="fa-solid fa-print"></i> Lihat & Cetak Laporan K3
+            </button>
+          </div>
+          <div class="detail-grid" style="margin-bottom:0;">
+            <div class="detail-item"><label>Temuan Belum Selesai</label><strong>${openCount} Kasus</strong></div>
+            <div class="detail-item"><label>Temuan Risiko Tinggi/Ekstrem</label><strong>${highExt} Kasus</strong></div>
+            <div class="detail-item"><label>Total Penilaian HIRADC</label><strong>${risks.length} Aktivitas</strong></div>
+            <div class="detail-item"><label>Status Validasi Project Manager</label><strong>${escapeHtml(pmStatus)}</strong></div>
+          </div>
+        </div>
+      `;
+    } else if (role === 'pm') {
+      const highRisks = risks.filter(r => r.level === 'Tinggi' || r.level === 'Ekstrem');
+      const overdueItems = findings.filter(f => getFindingOverdueInfo(f).isOverdue);
+      const pmNoteObj = state.pmNotes[activeProj.id] || { status: 'Menunggu Review', note: '' };
+      container.innerHTML = `
+        <div class="card" style="border-left: 4px solid var(--warning-amber); margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <h4><i class="fa-solid fa-user-tie text-amber"></i> Panel Evaluasi Pimpinan Proyek (Project Manager)</h4>
+              <p class="card-subtitle">${highRisks.length} aktivitas HIRADC risiko Tinggi/Ekstrem • ${overdueItems.length} temuan mengalami keterlambatan (Overdue)</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.navigateTo('laporan')">
+              <i class="fa-solid fa-file-signature"></i> Evaluasi & Setujui Laporan
+            </button>
+          </div>
+          <div class="detail-grid" style="margin-bottom:0;">
+            <div class="detail-item"><label>Kinerja Penutupan Temuan</label><strong>${findings.filter(f => f.status === 'Closed').length} / ${findings.length} Selesai</strong></div>
+            <div class="detail-item"><label>Temuan Keterlambatan (Overdue)</label><strong class="text-danger">${overdueItems.length} Temuan</strong></div>
+            <div class="detail-item"><label>Status Persetujuan Laporan PM</label><strong>${escapeHtml(pmNoteObj.status)}</strong></div>
+            <div class="detail-item"><label>Catatan Terakhir PM</label><strong>${escapeHtml(pmNoteObj.note || 'Belum ada catatan')}</strong></div>
+          </div>
+        </div>
+      `;
+    } else if (role === 'admin') {
+      const activeUsers = state.users.filter(u => u.active !== false).length;
+      const inactiveUsers = state.users.length - activeUsers;
+      const recentLogs = state.activityLogs.slice(0, 4);
+      container.innerHTML = `
+        <div class="card" style="border-left: 4px solid #7c3aed; margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <h4><i class="fa-solid fa-users-gear"></i> Ringkasan Administrasi Sistem & Akun Multi-Role</h4>
+              <p class="card-subtitle">${activeUsers} akun aktif, ${inactiveUsers} akun nonaktif • ${state.projects.length} proyek konstruksi terdaftar</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="app.navigateTo('pengaturan')">
+              <i class="fa-solid fa-sliders"></i> Kelola Akun & Proyek
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Waktu</th><th>Pengguna</th><th>Modul</th><th>Aktivitas</th></tr></thead>
+              <tbody>
+                ${recentLogs.length > 0 ? recentLogs.map(lg => `
+                  <tr>
+                    <td class="text-xs font-mono">${escapeHtml(lg.timestamp.slice(0, 16).replace('T', ' '))}</td>
+                    <td><strong>${escapeHtml(lg.actorName)}</strong> <span class="text-xs text-muted">(${escapeHtml(lg.actorRole)})</span></td>
+                    <td><span class="badge badge-neutral">${escapeHtml(lg.module)}</span></td>
+                    <td>${escapeHtml(lg.action)}: ${escapeHtml(lg.detail)}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="4" class="text-muted text-center">Belum ada log aktivitas tercatat.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function renderDashboardQuickActions(role) {
+    const listEl = document.getElementById('dashQuickActionsList');
+    if (!listEl) return;
+
+    const actions = [];
+    if (role === 'hse') {
+      actions.push(
+        { cls: 'action-red', icon: 'fa-triangle-exclamation', title: 'Catat Temuan K3 Baru', desc: 'Laporkan unsafe action / unsafe condition', fn: 'app.openModalTemuan()' },
+        { cls: 'action-blue', icon: 'fa-clipboard-check', title: 'Mulai Inspeksi Lapangan', desc: 'Isi checklist APD, perancah, listrik, dll.', fn: 'app.openModalInspeksi()' },
+        { cls: 'action-amber', icon: 'fa-shield-halved', title: 'Analisis Risiko (HIRADC)', desc: 'Identifikasi bahaya dan matriks 5x5', fn: 'app.openModalRisiko()' },
+        { cls: 'action-emerald', icon: 'fa-file-pdf', title: 'Rekapitulasi & Ekspor Laporan', desc: 'Unduh CSV atau cetak dokumen resmi PDF', fn: "app.navigateTo('laporan')" }
+      );
+    } else if (role === 'pelaksana') {
+      actions.push(
+        { cls: 'action-red', icon: 'fa-triangle-exclamation', title: 'Lapor Kondisi Tidak Aman', desc: 'Kirim laporan bahaya lapangan ke tim HSE', fn: 'app.openModalTemuan()' },
+        { cls: 'action-blue', icon: 'fa-wrench', title: 'Daftar Tindak Lanjut Temuan', desc: 'Perbarui progres & ajukan verifikasi HSE', fn: "app.navigateTo('temuan')" },
+        { cls: 'action-amber', icon: 'fa-clipboard-list', title: 'Lihat Inspeksi Lapangan', desc: 'Tinjau hasil checklist area pekerjaan', fn: "app.navigateTo('inspeksi')" }
+      );
+    } else if (role === 'owner' || role === 'pm') {
+      actions.push(
+        { cls: 'action-emerald', icon: 'fa-file-pdf', title: role === 'pm' ? 'Evaluasi & Setujui Laporan K3' : 'Lihat & Cetak Laporan Resmi', desc: 'Tinjau rekapitulasi, ekspor CSV, dan PDF', fn: "app.navigateTo('laporan')" },
+        { cls: 'action-red', icon: 'fa-magnifying-glass-chart', title: 'Pantau Temuan K3 Proyek', desc: 'Cek temuan Open, risiko tinggi & Overdue', fn: "app.navigateTo('temuan')" },
+        { cls: 'action-amber', icon: 'fa-triangle-exclamation', title: 'Tinjau Matriks Risiko HIRADC', desc: 'Monitor aktivitas berbahaya 5×5', fn: "app.navigateTo('risiko')" },
+        { cls: 'action-blue', icon: 'fa-clipboard-check', title: 'Lihat Riwayat Inspeksi K3', desc: 'Monitor kegiatan inspeksi tim HSE', fn: "app.navigateTo('inspeksi')" }
+      );
+    } else if (role === 'admin') {
+      actions.push(
+        { cls: 'action-blue', icon: 'fa-users-gear', title: 'Kelola Akun & Role Pengguna', desc: 'Tambah akun, ubah role, aktif/nonaktifkan', fn: "app.navigateTo('pengaturan')" },
+        { cls: 'action-amber', icon: 'fa-folder-plus', title: 'Daftarkan Proyek Baru', desc: 'Tambah proyek konstruksi terisolasi', fn: 'app.openModalNewProject()' },
+        { cls: 'action-emerald', icon: 'fa-database', title: 'Cadangkan & Pulihkan Data', desc: 'Backup JSON di menu Pengaturan Proyek', fn: "app.navigateTo('pengaturan')" }
+      );
+    }
+
+    listEl.innerHTML = actions.map(a => `
+      <button type="button" class="quick-action-item ${a.cls}" onclick="${a.fn}">
+        <div class="qa-icon"><i class="fa-solid ${a.icon}"></i></div>
+        <div class="qa-text">
+          <strong>${escapeHtml(a.title)}</strong>
+          <span>${escapeHtml(a.desc)}</span>
+        </div>
+        <i class="fa-solid fa-chevron-right qa-arrow"></i>
+      </button>
+    `).join('');
   }
 
   function renderRecentFindingsTable() {
@@ -1435,6 +2133,7 @@
     tbody.innerHTML = recent.map(item => {
       const riskClass = getRiskBadgeClass(item.risiko);
       const statusClass = getStatusBadgeClass(item.status);
+      const ov = getFindingOverdueInfo(item);
 
       return `
         <tr>
@@ -1446,7 +2145,10 @@
             ${escapeHtml(item.deskripsi)}
           </td>
           <td><span class="risk-badge ${riskClass}">${escapeHtml(item.risiko)}</span></td>
-          <td><span class="status-badge ${statusClass}">${escapeHtml(item.status)}</span></td>
+          <td>
+            <span class="status-badge ${statusClass}">${escapeHtml(item.status)}</span>
+            ${ov.isOverdue ? `<br><span class="badge-overdue" style="margin-top:3px;">Overdue +${ov.daysLate}h</span>` : ''}
+          </td>
           <td>
             <button class="btn btn-outline btn-sm" onclick="app.showDetailTemuan('${item.id}')" title="Lihat Detail">
               <i class="fa-solid fa-eye"></i> Detail
@@ -1581,6 +2283,9 @@
     if (!tbody) return;
 
     const curInspections = getProjectInspections();
+    const curFindings = getProjectFindings();
+    const canEdit = hasPermission('edit_inspection');
+    const canDelete = hasPermission('delete_inspection');
     const searchTerm = (document.getElementById('filterInspeksiSearch')?.value || '').toLowerCase();
     const filterCat = document.getElementById('filterInspeksiCategory')?.value || '';
     const filterStat = document.getElementById('filterInspeksiStatus')?.value || '';
@@ -1614,10 +2319,14 @@
     tbody.innerHTML = filtered.map(item => {
       const unsafeCount = (item.checklist || []).filter(c => c.status === 'Tidak Aman').length;
       const amanCount = (item.checklist || []).filter(c => c.status === 'Aman').length;
+      const linkedCount = curFindings.filter(f => f.refInspeksi === item.no).length;
 
       let badgeChecklist = `<span class="badge badge-success"><i class="fa-solid fa-check"></i> ${amanCount} Aman</span>`;
       if (unsafeCount > 0) {
         badgeChecklist += ` <span class="badge badge-danger"><i class="fa-solid fa-triangle-exclamation"></i> ${unsafeCount} Tidak Aman</span>`;
+      }
+      if (linkedCount > 0) {
+        badgeChecklist += ` <span class="badge badge-info"><i class="fa-solid fa-link"></i> ${linkedCount} Temuan</span>`;
       }
 
       let statusBadge = item.status === 'Selesai'
@@ -1643,12 +2352,14 @@
               <button class="btn-table-action" onclick="app.showDetailInspeksi('${item.id}')" title="Lihat Detail Checklist">
                 <i class="fa-solid fa-eye"></i>
               </button>
-              <button class="btn-table-action" onclick="app.openEditInspeksi('${item.id}')" title="Edit Inspeksi">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <button class="btn-table-action delete" onclick="app.confirmDeleteInspeksi('${item.id}')" title="Hapus Inspeksi">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
+              ${canEdit ? `
+                <button class="btn-table-action" onclick="app.openEditInspeksi('${item.id}')" title="Edit Inspeksi">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>` : ''}
+              ${canDelete ? `
+                <button class="btn-table-action delete" onclick="app.confirmDeleteInspeksi('${item.id}')" title="Hapus Inspeksi">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>` : ''}
             </div>
           </td>
         </tr>
@@ -1657,6 +2368,15 @@
   }
 
   function openModalInspeksi(editId = null) {
+    if (editId && !hasPermission('edit_inspection')) {
+      showToast('Akses ditolak: hanya HSE Inspector yang dapat mengubah data inspeksi.', 'warning');
+      return;
+    }
+    if (!editId && !hasPermission('create_inspection')) {
+      showToast('Akses ditolak: hanya HSE Inspector yang dapat membuat inspeksi K3 baru.', 'warning');
+      return;
+    }
+
     const modal = document.getElementById('modalInspeksi');
     const form = document.getElementById('formInspeksi');
     const title = document.getElementById('modalInspeksiTitle');
@@ -1666,6 +2386,7 @@
     form.reset();
 
     const activeProj = getActiveProject();
+    const curUser = getCurrentUser();
     let record = null;
     if (editId) {
       record = state.inspections.find(i => i.id === editId);
@@ -1688,14 +2409,16 @@
       document.getElementById('inspeksiTanggal').value = getTodayIsoDate();
       document.getElementById('inspeksiArea').value = '';
       document.getElementById('inspeksiKategori').value = '';
-      document.getElementById('inspeksiPetugas').value = activeProj.hseOfficer || 'Zahra Faizatun Najma';
+      document.getElementById('inspeksiPetugas').value = (curUser ? curUser.name : null) || activeProj.hseOfficer || 'Zahra Faizatun Najma';
       document.getElementById('inspeksiStatus').value = 'Selesai';
       document.getElementById('inspeksiCatatan').value = '';
     }
 
     const currentChecklist = record && record.checklist && record.checklist.length > 0
-      ? record.checklist
-      : STANDARD_CHECKLIST_TEMPLATE;
+      ? JSON.parse(JSON.stringify(record.checklist))
+      : JSON.parse(JSON.stringify(STANDARD_CHECKLIST_TEMPLATE));
+
+    state.activeModalChecklist = currentChecklist;
 
     container.innerHTML = currentChecklist.map((item, idx) => {
       const isUnsafe = item.status === 'Tidak Aman';
@@ -1717,7 +2440,7 @@
           </div>
           <div class="chk-item-note-row">
             <input type="text" class="form-input" id="chkNote_${item.id}" placeholder="Catatan kondisi lapangan / spesifikasi temuan..." value="${escapeHtml(item.note || '')}">
-            ${isUnsafe ? `
+            ${isUnsafe && hasPermission('create_finding') ? `
               <button type="button" class="btn-link-finding" onclick="app.quickCreateFindingFromChecklist('${item.id}', '${escapeHtml(item.name)}')">
                 <i class="fa-solid fa-plus"></i> Buat Temuan
               </button>` : ''}
@@ -1737,7 +2460,7 @@
     if (selectedRadio.value === 'Tidak Aman') {
       card.classList.add('is-unsafe');
       const noteRow = card.querySelector('.chk-item-note-row');
-      if (noteRow && !noteRow.querySelector('.btn-link-finding')) {
+      if (noteRow && !noteRow.querySelector('.btn-link-finding') && hasPermission('create_finding')) {
         const itemTitle = card.querySelector('.chk-item-title').textContent.replace(/^\d+\.\s*/, '');
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1774,7 +2497,17 @@
   function saveInspeksi(e) {
     e.preventDefault();
     const id = document.getElementById('inspeksiId').value;
-    const no = document.getElementById('inspeksiNo').value;
+
+    if (id && !hasPermission('edit_inspection')) {
+      showToast('Akses ditolak untuk mengubah data inspeksi!', 'error');
+      return;
+    }
+    if (!id && !hasPermission('create_inspection')) {
+      showToast('Akses ditolak untuk membuat inspeksi baru!', 'error');
+      return;
+    }
+
+    let no = document.getElementById('inspeksiNo').value.trim();
     const tanggal = document.getElementById('inspeksiTanggal').value;
     const area = document.getElementById('inspeksiArea').value.trim();
     const kategori = document.getElementById('inspeksiKategori').value;
@@ -1787,18 +2520,23 @@
       return;
     }
 
-    const checklist = STANDARD_CHECKLIST_TEMPLATE.map(t => {
+    const templateSource = (state.activeModalChecklist && state.activeModalChecklist.length > 0)
+      ? state.activeModalChecklist
+      : STANDARD_CHECKLIST_TEMPLATE;
+
+    const checklist = templateSource.map(t => {
       const selected = document.querySelector(`input[name="chk_status_${t.id}"]:checked`);
       const noteInput = document.getElementById(`chkNote_${t.id}`);
       return {
         id: t.id,
         name: t.name,
-        status: selected ? selected.value : 'Aman',
+        status: selected ? selected.value : (t.status || 'Aman'),
         note: noteInput ? noteInput.value.trim() : ''
       };
     });
 
     const activeProj = getActiveProject();
+    const curUser = getCurrentUser();
 
     if (id) {
       const index = state.inspections.findIndex(i => i.id === id);
@@ -1811,14 +2549,20 @@
           petugas,
           status,
           catatan,
-          checklist
+          checklist,
+          updatedBy: curUser ? curUser.name : petugas,
+          updatedAt: new Date().toISOString()
         };
+        logActivity('Inspeksi K3', 'Edit Inspeksi', `${no} - ${area}`);
         showToast(`Inspeksi ${no} berhasil diperbarui!`, 'success');
       }
     } else {
-      // New record stores project location & identity (Requirement 6)
+      // Ensure non-duplicate auto ID at save time
+      if (!no || state.inspections.some(i => i.no === no)) {
+        no = generateNextId('INS', state.inspections);
+      }
       const newRecord = {
-        id: 'ins_' + Date.now(),
+        id: 'ins_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         projectId: activeProj.id,
         projectName: activeProj.projectName,
         projectLocation: `${activeProj.city}, ${activeProj.province}`,
@@ -1829,9 +2573,13 @@
         petugas,
         status,
         catatan,
-        checklist
+        checklist,
+        createdBy: curUser ? curUser.name : petugas,
+        createdByRole: curUser ? curUser.role : 'hse',
+        createdAt: new Date().toISOString()
       };
       state.inspections.unshift(newRecord);
+      logActivity('Inspeksi K3', 'Tambah Inspeksi', `${no} - ${area} (${status})`);
       showToast(`Inspeksi baru ${no} disimpan pada proyek "${activeProj.projectName}"!`, 'success');
     }
 
@@ -1846,6 +2594,8 @@
 
     const content = document.getElementById('detailInspeksiContent');
     if (!content) return;
+
+    const linkedFindings = getProjectFindings().filter(f => f.refInspeksi === item.no);
 
     let checklistRows = (item.checklist || []).map((c, i) => {
       let badge = c.status === 'Aman'
@@ -1863,6 +2613,23 @@
         </tr>
       `;
     }).join('');
+
+    const linkedHtml = linkedFindings.length > 0
+      ? `<div class="table-responsive"><table class="detail-chk-table">
+          <thead><tr><th>No. Temuan</th><th>Deskripsi</th><th>Risiko</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${linkedFindings.map(f => `
+              <tr>
+                <td><strong class="font-mono">${escapeHtml(f.no)}</strong></td>
+                <td>${escapeHtml(f.deskripsi)}</td>
+                <td><span class="risk-badge ${getRiskBadgeClass(f.risiko)}">${escapeHtml(f.risiko)}</span></td>
+                <td><span class="status-badge ${getStatusBadgeClass(f.status)}">${escapeHtml(f.status)}</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="app.closeModal('modalDetailInspeksi'); app.showDetailTemuan('${f.id}')">Lihat</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table></div>`
+      : `<div class="detail-box text-muted">Belum ada temuan K3 yang ditautkan dengan inspeksi ${escapeHtml(item.no)}.</div>`;
 
     content.innerHTML = `
       <div class="detail-grid">
@@ -1925,12 +2692,21 @@
           ${escapeHtml(item.catatan || 'Tidak ada catatan tambahan.')}
         </div>
       </div>
+
+      <div class="detail-block">
+        <label>Temuan K3 Terhubung (${linkedFindings.length})</label>
+        ${linkedHtml}
+      </div>
     `;
 
     openModal('modalDetailInspeksi');
   }
 
   function confirmDeleteInspeksi(id) {
+    if (!hasPermission('delete_inspection')) {
+      showToast('Akses ditolak: Anda tidak memiliki izin menghapus inspeksi!', 'error');
+      return;
+    }
     const item = state.inspections.find(i => i.id === id);
     if (!item) return;
 
@@ -1940,6 +2716,7 @@
       () => {
         state.inspections = state.inspections.filter(i => i.id !== id);
         saveToStorage(STORAGE_KEYS.INSPECTIONS, state.inspections);
+        logActivity('Inspeksi K3', 'Hapus Inspeksi', `${item.no} - ${item.area}`);
         showToast(`Inspeksi ${item.no} telah dihapus!`, 'success');
         renderAllViews();
       }
@@ -2056,6 +2833,8 @@
     if (!tbody) return;
 
     const curRisks = getProjectRisks();
+    const canEdit = hasPermission('edit_risk');
+    const canDelete = hasPermission('delete_risk');
     const searchTerm = (document.getElementById('filterRisikoSearch')?.value || '').toLowerCase();
     const filterLevel = document.getElementById('filterRisikoLevel')?.value || '';
 
@@ -2114,12 +2893,14 @@
               <button class="btn-table-action" onclick="app.showDetailRisiko('${item.id}')" title="Lihat Detail HIRADC">
                 <i class="fa-solid fa-eye"></i>
               </button>
-              <button class="btn-table-action" onclick="app.openEditRisiko('${item.id}')" title="Edit Penilaian Risiko">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <button class="btn-table-action delete" onclick="app.confirmDeleteRisiko('${item.id}')" title="Hapus Data">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
+              ${canEdit ? `
+                <button class="btn-table-action" onclick="app.openEditRisiko('${item.id}')" title="Edit Penilaian Risiko">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>` : ''}
+              ${canDelete ? `
+                <button class="btn-table-action delete" onclick="app.confirmDeleteRisiko('${item.id}')" title="Hapus Data">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>` : ''}
             </div>
           </td>
         </tr>
@@ -2128,6 +2909,15 @@
   }
 
   function openModalRisiko(editId = null) {
+    if (editId && !hasPermission('edit_risk')) {
+      showToast('Akses ditolak: hanya HSE Inspector yang dapat mengubah penilaian HIRADC!', 'warning');
+      return;
+    }
+    if (!editId && !hasPermission('create_risk')) {
+      showToast('Akses ditolak: hanya HSE Inspector yang dapat menambah penilaian HIRADC!', 'warning');
+      return;
+    }
+
     const modal = document.getElementById('modalRisiko');
     const form = document.getElementById('formRisiko');
     const title = document.getElementById('modalRisikoTitle');
@@ -2177,7 +2967,16 @@
   function saveRisiko(e) {
     e.preventDefault();
     const id = document.getElementById('risikoId').value;
-    const no = document.getElementById('risikoNo').value;
+    if (id && !hasPermission('edit_risk')) {
+      showToast('Akses ditolak!', 'error');
+      return;
+    }
+    if (!id && !hasPermission('create_risk')) {
+      showToast('Akses ditolak!', 'error');
+      return;
+    }
+
+    let no = document.getElementById('risikoNo').value.trim();
     const aktivitas = document.getElementById('risikoAktivitas').value.trim();
     const bahaya = document.getElementById('risikoBahaya').value.trim();
     const dampak = document.getElementById('risikoDampak').value.trim();
@@ -2213,12 +3012,15 @@
           pic,
           target
         };
+        logActivity('HIRADC 5×5', 'Edit Risiko', `${no} (${level})`);
         showToast(`Penilaian risiko ${no} berhasil diperbarui!`, 'success');
       }
     } else {
-      // New record stores project location & identity (Requirement 6)
+      if (!no || state.risks.some(r => r.no === no)) {
+        no = generateNextId('RA', state.risks);
+      }
       const newRec = {
-        id: 'ra_' + Date.now(),
+        id: 'ra_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         projectId: activeProj.id,
         projectName: activeProj.projectName,
         projectLocation: `${activeProj.city}, ${activeProj.province}`,
@@ -2236,6 +3038,7 @@
         target
       };
       state.risks.unshift(newRec);
+      logActivity('HIRADC 5×5', 'Tambah Risiko', `${no} - ${aktivitas} (Skor ${score})`);
       showToast(`Penilaian risiko ${no} berhasil disimpan pada proyek "${activeProj.projectName}"!`, 'success');
     }
 
@@ -2319,6 +3122,10 @@
   }
 
   function confirmDeleteRisiko(id) {
+    if (!hasPermission('delete_risk')) {
+      showToast('Akses ditolak: Anda tidak memiliki izin menghapus penilaian risiko!', 'error');
+      return;
+    }
     const item = state.risks.find(r => r.id === id);
     if (!item) return;
 
@@ -2328,6 +3135,7 @@
       () => {
         state.risks = state.risks.filter(r => r.id !== id);
         saveToStorage(STORAGE_KEYS.RISKS, state.risks);
+        logActivity('HIRADC 5×5', 'Hapus Risiko', `${item.no} - ${item.aktivitas}`);
         showToast(`Penilaian risiko ${item.no} telah dihapus!`, 'success');
         renderAllViews();
       }
@@ -2335,7 +3143,7 @@
   }
 
   // ==========================================================================
-  // 4. MODUL TEMUAN K3 (FINDINGS)
+  // 4. MODUL TEMUAN K3 (FINDINGS + OVERDUE + AUDIT TRAIL + VERIFIKASI HSE)
   // ==========================================================================
   function renderTableTemuan() {
     const tbody = document.getElementById('tableTemuanTbody');
@@ -2343,6 +3151,11 @@
     if (!tbody) return;
 
     const curFindings = getProjectFindings();
+    const canEdit = hasPermission('edit_finding');
+    const canDelete = hasPermission('delete_finding');
+    const canFollowUp = hasPermission('followup_finding');
+    const canVerify = hasPermission('verify_finding');
+
     const searchTerm = (document.getElementById('filterTemuanSearch')?.value || '').toLowerCase();
     const filterCat = document.getElementById('filterTemuanCategory')?.value || '';
     const filterRisk = document.getElementById('filterTemuanRisk')?.value || '';
@@ -2351,15 +3164,22 @@
     let filtered = curFindings.filter(item => {
       const matchSearch = item.no.toLowerCase().includes(searchTerm) ||
         item.area.toLowerCase().includes(searchTerm) ||
-        item.deskripsi.toLowerCase().includes(searchTerm);
+        item.deskripsi.toLowerCase().includes(searchTerm) ||
+        (item.pic || '').toLowerCase().includes(searchTerm);
       const matchCat = !filterCat || item.kategori === filterCat;
       const matchRisk = !filterRisk || item.risiko === filterRisk;
-      const matchStat = !filterStat || item.status === filterStat;
+      let matchStat = true;
+      if (filterStat === 'OVERDUE') {
+        matchStat = getFindingOverdueInfo(item).isOverdue;
+      } else if (filterStat) {
+        matchStat = item.status === filterStat;
+      }
       return matchSearch && matchCat && matchRisk && matchStat;
     });
 
     if (infoEl) {
-      infoEl.textContent = `Menampilkan ${filtered.length} dari ${curFindings.length} temuan K3 pada proyek aktif ini`;
+      const overdueTotal = curFindings.filter(f => getFindingOverdueInfo(f).isOverdue).length;
+      infoEl.textContent = `Menampilkan ${filtered.length} dari ${curFindings.length} temuan K3 (${overdueTotal} Overdue)`;
     }
 
     if (filtered.length === 0) {
@@ -2378,10 +3198,24 @@
     tbody.innerHTML = filtered.map(item => {
       const riskClass = getRiskBadgeClass(item.risiko);
       const statusClass = getStatusBadgeClass(item.status);
+      const ov = getFindingOverdueInfo(item);
+      const role = getCurrentRole();
+
+      const statusBtn = canVerify
+        ? `<button class="status-badge ${statusClass}" style="cursor: pointer; border: 1px dashed currentColor;" onclick="app.toggleFindingStatus('${item.id}')" title="Klik untuk mengubah status cepat (HSE)">
+             ${escapeHtml(item.status)}
+           </button>`
+        : `<span class="status-badge ${statusClass}">${escapeHtml(item.status)}</span>`;
+
+      const showFollowUpBtn = canFollowUp && item.status !== 'Closed' && !(role === 'pelaksana' && item.status === 'Menunggu Verifikasi');
+      const showVerifyBtn = canVerify && (item.status === 'Menunggu Verifikasi' || item.status === 'In Progress');
 
       return `
         <tr>
-          <td><strong class="font-mono">${escapeHtml(item.no)}</strong></td>
+          <td>
+            <strong class="font-mono">${escapeHtml(item.no)}</strong>
+            ${item.refInspeksi ? `<br><span class="text-xs text-muted"><i class="fa-solid fa-link"></i> ${escapeHtml(item.refInspeksi)}</span>` : ''}
+          </td>
           <td>${formatDateIndo(item.tanggal)}</td>
           <td>
             <strong>${escapeHtml(item.area)}</strong><br>
@@ -2398,25 +3232,32 @@
           <td>
             <div style="font-size: 11.5px;">
               <strong>${escapeHtml(item.pic)}</strong><br>
-              <span class="text-muted"><i class="fa-regular fa-calendar"></i> ${formatDateIndo(item.target)}</span>
+              <span class="${ov.isOverdue ? 'text-danger font-semibold' : 'text-muted'}"><i class="fa-regular fa-calendar"></i> ${formatDateIndo(item.target)}</span>
+              ${ov.isOverdue ? `<br><span class="badge-overdue">OVERDUE +${ov.daysLate}h</span>` : ''}
             </div>
           </td>
-          <td>
-            <button class="status-badge ${statusClass}" style="cursor: pointer; border: 1px dashed currentColor;" onclick="app.toggleFindingStatus('${item.id}')" title="Klik untuk mengubah status cepat">
-              ${escapeHtml(item.status)}
-            </button>
-          </td>
+          <td>${statusBtn}</td>
           <td class="text-center">
             <div class="table-actions">
-              <button class="btn-table-action" onclick="app.showDetailTemuan('${item.id}')" title="Lihat Detail Temuan">
+              <button class="btn-table-action" onclick="app.showDetailTemuan('${item.id}')" title="Lihat Detail & Riwayat">
                 <i class="fa-solid fa-eye"></i>
               </button>
-              <button class="btn-table-action" onclick="app.openEditTemuan('${item.id}')" title="Edit Temuan">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <button class="btn-table-action delete" onclick="app.confirmDeleteTemuan('${item.id}')" title="Hapus Temuan">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
+              ${showFollowUpBtn ? `
+                <button class="btn-table-action action-followup" onclick="app.openModalTindakLanjut('${item.id}')" title="Tindak Lanjut & Bukti Perbaikan">
+                  <i class="fa-solid fa-wrench"></i>
+                </button>` : ''}
+              ${showVerifyBtn ? `
+                <button class="btn-table-action action-verify" onclick="app.openModalTindakLanjut('${item.id}')" title="Verifikasi Penyelesaian HSE">
+                  <i class="fa-solid fa-check-double"></i>
+                </button>` : ''}
+              ${canEdit ? `
+                <button class="btn-table-action" onclick="app.openEditTemuan('${item.id}')" title="Edit Temuan (HSE)">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>` : ''}
+              ${canDelete ? `
+                <button class="btn-table-action delete" onclick="app.confirmDeleteTemuan('${item.id}')" title="Hapus Temuan (HSE)">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>` : ''}
             </div>
           </td>
         </tr>
@@ -2438,6 +3279,15 @@
   }
 
   function openModalTemuan(editId = null) {
+    if (editId && !hasPermission('edit_finding')) {
+      showToast('Akses ditolak: hanya HSE Inspector yang dapat mengedit form temuan!', 'warning');
+      return;
+    }
+    if (!editId && !hasPermission('create_finding')) {
+      showToast('Akses ditolak: Anda tidak memiliki izin mencatat temuan baru!', 'warning');
+      return;
+    }
+
     const modal = document.getElementById('modalTemuan');
     const form = document.getElementById('formTemuan');
     const title = document.getElementById('modalTemuanTitle');
@@ -2446,12 +3296,15 @@
     form.reset();
 
     const activeProj = getActiveProject();
+    const role = getCurrentRole();
     let record = null;
     if (editId) {
       record = state.findings.find(f => f.id === editId);
     }
 
     populateInspectionReferenceDropdown(record ? record.refInspeksi : '');
+
+    const statusSelect = document.getElementById('temuanStatus');
 
     if (record) {
       title.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Temuan K3 Lapangan';
@@ -2469,8 +3322,10 @@
       document.getElementById('temuanStatus').value = record.status;
       document.getElementById('temuanRefInspeksi').value = record.refInspeksi || '';
       document.getElementById('temuanCatatanSelesai').value = record.catatanSelesai || '';
+      if (statusSelect) statusSelect.disabled = !hasPermission('verify_finding');
     } else {
-      title.innerHTML = `<i class="fa-solid fa-magnifying-glass-chart"></i> Catat Temuan K3 — [${escapeHtml(activeProj.projectName)}]`;
+      const labelTitle = role === 'pelaksana' ? 'Lapor Kondisi Tidak Aman' : 'Catat Temuan K3';
+      title.innerHTML = `<i class="fa-solid fa-magnifying-glass-chart"></i> ${labelTitle} — [${escapeHtml(activeProj.projectName)}]`;
       document.getElementById('temuanId').value = '';
       document.getElementById('temuanNo').value = generateNextId('FND', state.findings);
       document.getElementById('temuanTanggal').value = getTodayIsoDate();
@@ -2480,10 +3335,12 @@
       document.getElementById('temuanRisiko').value = 'Tinggi';
       document.getElementById('temuanDeskripsi').value = '';
       document.getElementById('temuanTindakan').value = '';
-      document.getElementById('temuanPic').value = 'Mandor & Pelaksana Lapangan';
+      document.getElementById('temuanPic').value = role === 'pelaksana' ? (getCurrentUser()?.name || 'Mandor & Pelaksana Lapangan') : 'Mandor & Pelaksana Lapangan';
       document.getElementById('temuanTarget').value = getTodayIsoDate();
       document.getElementById('temuanStatus').value = 'Open';
       document.getElementById('temuanCatatanSelesai').value = '';
+      // Pelaksana reports initial unsafe condition as Open only
+      if (statusSelect) statusSelect.disabled = (role === 'pelaksana');
     }
 
     modal.classList.add('active');
@@ -2492,7 +3349,16 @@
   function saveTemuan(e) {
     e.preventDefault();
     const id = document.getElementById('temuanId').value;
-    const no = document.getElementById('temuanNo').value;
+    if (id && !hasPermission('edit_finding')) {
+      showToast('Akses ditolak: Anda tidak diizinkan mengedit temuan ini!', 'error');
+      return;
+    }
+    if (!id && !hasPermission('create_finding')) {
+      showToast('Akses ditolak: Anda tidak diizinkan mencatat temuan baru!', 'error');
+      return;
+    }
+
+    let no = document.getElementById('temuanNo').value.trim();
     const tanggal = document.getElementById('temuanTanggal').value;
     const area = document.getElementById('temuanArea').value.trim();
     const kategori = document.getElementById('temuanKategori').value;
@@ -2502,7 +3368,8 @@
     const tindakan = document.getElementById('temuanTindakan').value.trim();
     const pic = document.getElementById('temuanPic').value.trim();
     const target = document.getElementById('temuanTarget').value;
-    const status = document.getElementById('temuanStatus').value;
+    const statusRaw = document.getElementById('temuanStatus').value;
+    const status = (getCurrentRole() === 'pelaksana' && !id) ? 'Open' : statusRaw;
     const refInspeksi = document.getElementById('temuanRefInspeksi').value;
     const catatanSelesai = document.getElementById('temuanCatatanSelesai').value.trim();
 
@@ -2512,12 +3379,24 @@
     }
 
     const activeProj = getActiveProject();
+    const curUser = getCurrentUser();
 
     if (id) {
       const idx = state.findings.findIndex(f => f.id === id);
       if (idx !== -1) {
+        const prev = state.findings[idx];
+        const historyList = Array.isArray(prev.history) ? [...prev.history] : [];
+        if (prev.status !== status || prev.pic !== pic) {
+          historyList.unshift(createHistoryEntry(
+            'Pembaruan Temuan / PIC',
+            prev.status,
+            status,
+            pic,
+            catatanSelesai || 'Data temuan diperbarui oleh HSE'
+          ));
+        }
         state.findings[idx] = {
-          ...state.findings[idx],
+          ...prev,
           tanggal,
           area,
           kategori,
@@ -2529,14 +3408,20 @@
           target,
           status,
           refInspeksi,
-          catatanSelesai
+          catatanSelesai,
+          verifiedBy: status === 'Closed' ? (prev.verifiedBy || (curUser ? curUser.name : 'HSE Inspector')) : prev.verifiedBy,
+          verifiedAt: status === 'Closed' ? (prev.verifiedAt || new Date().toISOString()) : prev.verifiedAt,
+          history: historyList
         };
+        logActivity('Temuan K3', 'Edit Temuan', `${no} (${prev.status} -> ${status})`);
         showToast(`Temuan K3 ${no} berhasil diperbarui!`, 'success');
       }
     } else {
-      // New record stores project location & identity (Requirement 6)
+      if (!no || state.findings.some(f => f.no === no)) {
+        no = generateNextId('FND', state.findings);
+      }
       const newRec = {
-        id: 'fnd_' + Date.now(),
+        id: 'fnd_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         projectId: activeProj.id,
         projectName: activeProj.projectName,
         projectLocation: `${activeProj.city}, ${activeProj.province}`,
@@ -2552,9 +3437,21 @@
         target,
         status,
         refInspeksi,
-        catatanSelesai
+        catatanSelesai,
+        reportedBy: curUser ? curUser.name : 'Petugas Proyek',
+        reportedByRole: curUser ? curUser.role : 'hse',
+        history: [
+          createHistoryEntry(
+            'Temuan Dicatat',
+            '-',
+            status,
+            pic,
+            refInspeksi ? `Terkait inspeksi ${refInspeksi}` : 'Laporan temuan baru'
+          )
+        ]
       };
       state.findings.unshift(newRec);
+      logActivity('Temuan K3', 'Catat Temuan Baru', `${no} - ${area} (${risiko})`);
       showToast(`Temuan K3 baru ${no} dicatat pada proyek "${activeProj.projectName}"!`, 'success');
     }
 
@@ -2563,22 +3460,207 @@
     renderAllViews();
   }
 
+  function openModalTindakLanjut(findingId) {
+    if (!hasPermission('followup_finding') && !hasPermission('verify_finding')) {
+      showToast('Akses ditolak: Anda tidak memiliki izin menindaklanjuti atau memverifikasi temuan!', 'warning');
+      return;
+    }
+
+    const item = state.findings.find(f => f.id === findingId);
+    if (!item) return;
+
+    const modal = document.getElementById('modalTindakLanjut');
+    const summary = document.getElementById('tlTemuanSummary');
+    const statusSel = document.getElementById('tlStatusSelect');
+    const verifyGrp = document.getElementById('tlVerifyGroup');
+    const verifyNote = document.getElementById('tlVerifyNote');
+    const fotoPreviewBox = document.getElementById('tlFotoPreviewBox');
+    const fotoPreviewImg = document.getElementById('tlFotoPreviewImg');
+    const fotoBase64Input = document.getElementById('tlFotoBase64');
+    const fotoInput = document.getElementById('tlFotoInput');
+
+    if (!modal || !statusSel) return;
+
+    const isHSE = hasPermission('verify_finding');
+    const ov = getFindingOverdueInfo(item);
+
+    document.getElementById('tlTemuanId').value = item.id;
+    document.getElementById('tlCatatan').value = item.catatanSelesai || '';
+    if (fotoInput) fotoInput.value = '';
+    if (fotoBase64Input) fotoBase64Input.value = item.evidencePhoto || '';
+    if (fotoPreviewBox && fotoPreviewImg) {
+      if (item.evidencePhoto) {
+        fotoPreviewImg.src = item.evidencePhoto;
+        fotoPreviewBox.style.display = 'block';
+      } else {
+        fotoPreviewImg.src = '';
+        fotoPreviewBox.style.display = 'none';
+      }
+    }
+
+    if (summary) {
+      summary.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <strong class="font-mono">${escapeHtml(item.no)} — ${escapeHtml(item.area)}</strong>
+          <span class="status-badge ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+        </div>
+        <div class="text-sm">${escapeHtml(item.deskripsi)}</div>
+        <div class="text-xs text-muted mt-3">
+          <strong>PIC:</strong> ${escapeHtml(item.pic)} • <strong>Target:</strong> ${formatDateIndo(item.target)}
+          ${ov.isOverdue ? ` <span class="badge-overdue">OVERDUE +${ov.daysLate}h</span>` : ''}
+        </div>
+      `;
+    }
+
+    if (isHSE) {
+      document.getElementById('modalTindakLanjutTitle').innerHTML = '<i class="fa-solid fa-check-double text-success"></i> Verifikasi & Tindak Lanjut HSE';
+      statusSel.innerHTML = `
+        <option value="In Progress">In Progress (Kembalikan ke Pelaksana)</option>
+        <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+        <option value="Closed">Closed (Verifikasi Selesai & Tutup Temuan)</option>
+      `;
+      statusSel.value = item.status === 'Menunggu Verifikasi' ? 'Closed' : (item.status === 'Open' ? 'In Progress' : item.status);
+      if (verifyGrp) verifyGrp.style.display = 'block';
+      if (verifyNote) verifyNote.value = item.verificationNote || '';
+    } else {
+      document.getElementById('modalTindakLanjutTitle').innerHTML = '<i class="fa-solid fa-wrench text-primary"></i> Pembaruan Tindak Lanjut Pelaksana';
+      statusSel.innerHTML = `
+        <option value="In Progress">In Progress (Sedang Dikerjakan di Lapangan)</option>
+        <option value="Menunggu Verifikasi">Ajukan Verifikasi HSE (Perbaikan Selesai)</option>
+      `;
+      statusSel.value = item.status === 'Open' ? 'In Progress' : 'Menunggu Verifikasi';
+      if (verifyGrp) verifyGrp.style.display = 'none';
+    }
+
+    modal.classList.add('active');
+  }
+
+  function saveTindakLanjut(e) {
+    e.preventDefault();
+    const id = document.getElementById('tlTemuanId').value;
+    const newStatus = document.getElementById('tlStatusSelect').value;
+    const catatan = document.getElementById('tlCatatan').value.trim();
+    const evidencePhoto = document.getElementById('tlFotoBase64').value || '';
+    const verifyNote = document.getElementById('tlVerifyNote')?.value.trim() || '';
+
+    if (!catatan) {
+      showToast('Harap isi catatan tindakan korektif / penyelesaian!', 'warning');
+      return;
+    }
+
+    const idx = state.findings.findIndex(f => f.id === id);
+    if (idx === -1) return;
+
+    const prev = state.findings[idx];
+    const isHSE = hasPermission('verify_finding');
+
+    // Guard against Pelaksana trying to close directly
+    if (!isHSE && newStatus === 'Closed') {
+      showToast('Pelaksana tidak diperbolehkan menutup (Closed) temuan tanpa verifikasi HSE!', 'error');
+      return;
+    }
+
+    const curUser = getCurrentUser();
+    const historyList = Array.isArray(prev.history) ? [...prev.history] : [];
+    const actionLabel = newStatus === 'Closed'
+      ? 'Verifikasi Selesai (HSE)'
+      : (newStatus === 'Menunggu Verifikasi' ? 'Ajukan Verifikasi HSE' : 'Update Progres Tindak Lanjut');
+
+    historyList.unshift(createHistoryEntry(
+      actionLabel,
+      prev.status,
+      newStatus,
+      prev.pic,
+      verifyNote ? `${catatan} | Verifikasi HSE: ${verifyNote}` : catatan
+    ));
+
+    state.findings[idx] = {
+      ...prev,
+      status: newStatus,
+      catatanSelesai: catatan,
+      evidencePhoto,
+      verificationNote: isHSE ? verifyNote : prev.verificationNote,
+      verifiedBy: newStatus === 'Closed' ? (curUser ? curUser.name : 'HSE Inspector') : prev.verifiedBy,
+      verifiedAt: newStatus === 'Closed' ? new Date().toISOString() : prev.verifiedAt,
+      history: historyList
+    };
+
+    saveToStorage(STORAGE_KEYS.FINDINGS, state.findings);
+    logActivity('Temuan K3', actionLabel, `${prev.no}: ${prev.status} -> ${newStatus}`);
+    closeModal('modalTindakLanjut');
+    renderAllViews();
+    showToast(`Temuan ${prev.no} diperbarui menjadi "${newStatus}"!`, 'success');
+  }
+
+  function handleEvidencePhotoUpload(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Harap pilih berkas gambar (JPG/PNG/WebP)!', 'warning');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        const maxDim = 640;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.65);
+
+        const hidden = document.getElementById('tlFotoBase64');
+        const box = document.getElementById('tlFotoPreviewBox');
+        const preview = document.getElementById('tlFotoPreviewImg');
+        if (hidden) hidden.value = compressed;
+        if (preview) preview.src = compressed;
+        if (box) box.style.display = 'block';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function toggleFindingStatus(id) {
+    if (!hasPermission('verify_finding')) {
+      showToast('Hanya HSE Inspector yang dapat memverifikasi / menutup status secara langsung. Gunakan tombol Tindak Lanjut.', 'warning');
+      return;
+    }
     const item = state.findings.find(f => f.id === id);
     if (!item) return;
 
+    const oldStatus = item.status;
+    const curUser = getCurrentUser();
     if (item.status === 'Open') {
       item.status = 'In Progress';
-    } else if (item.status === 'In Progress') {
+    } else if (item.status === 'In Progress' || item.status === 'Menunggu Verifikasi') {
       item.status = 'Closed';
       if (!item.catatanSelesai) {
         item.catatanSelesai = `Telah diselesaikan dan diverifikasi oleh HSE pada ${getTodayIsoDate()}`;
       }
+      item.verifiedBy = curUser ? curUser.name : 'HSE Inspector';
+      item.verifiedAt = new Date().toISOString();
     } else {
       item.status = 'Open';
     }
 
+    if (!Array.isArray(item.history)) item.history = [];
+    item.history.unshift(createHistoryEntry('Perubahan Status Cepat (HSE)', oldStatus, item.status, item.pic, 'Status diubah via tombol cepat tabel'));
+
     saveToStorage(STORAGE_KEYS.FINDINGS, state.findings);
+    logActivity('Temuan K3', 'Ubah Status', `${item.no}: ${oldStatus} -> ${item.status}`);
     showToast(`Status temuan ${item.no} diubah menjadi "${item.status}"`, 'info');
     renderAllViews();
   }
@@ -2592,8 +3674,20 @@
 
     const riskClass = getRiskBadgeClass(item.risiko);
     const statusClass = getStatusBadgeClass(item.status);
+    const ov = getFindingOverdueInfo(item);
+    const historyList = Array.isArray(item.history) ? item.history : [];
 
     content.innerHTML = `
+      ${ov.isOverdue ? `
+        <div class="academic-alert" style="border-left-color: var(--accent-k3-red); background-color: var(--accent-k3-red-subtle); border-color: var(--accent-k3-red-border);">
+          <div class="alert-icon" style="background-color: #fee2e2; color: var(--accent-k3-red);"><i class="fa-solid fa-clock"></i></div>
+          <div class="alert-text">
+            <strong style="color:#991b1b;">PERINGATAN KETERLAMBATAN (OVERDUE +${ov.daysLate} HARI)</strong>
+            <p style="color:#b91c1c;">Temuan ini telah melewati target penyelesaian (${formatDateIndo(item.target)}) dan belum berstatus Closed.</p>
+          </div>
+        </div>
+      ` : ''}
+
       <div class="detail-grid">
         <div class="detail-item">
           <label>Proyek Terkait</label>
@@ -2644,7 +3738,7 @@
 
       <div class="detail-block">
         <label>Rekomendasi Tindakan Korektif (Corrective Action)</label>
-        <div class="detail-box" style="border-left: 4px solid var(--primary-blue);">
+        <div class="detail-box" style="border-left: 4px solid var(--info-blue);">
           ${escapeHtml(item.tindakan)}
         </div>
       </div>
@@ -2656,24 +3750,59 @@
         </div>
         <div class="detail-item">
           <label>Target Tanggal Selesai</label>
-          <strong>${formatDateIndo(item.target)}</strong>
+          <strong class="${ov.isOverdue ? 'text-danger' : ''}">${formatDateIndo(item.target)}</strong>
         </div>
       </div>
 
       ${item.catatanSelesai ? `
         <div class="detail-block mt-3">
-          <label>Catatan Penyelesaian & Verifikasi HSE</label>
-          <div class="detail-box" style="border-left: 4px solid var(--accent-green); background-color: var(--accent-green-light);">
+          <label>Catatan Tindak Lanjut & Penyelesaian</label>
+          <div class="detail-box" style="border-left: 4px solid var(--safety-green); background-color: var(--safety-green-subtle);">
             ${escapeHtml(item.catatanSelesai)}
+            ${item.verifiedBy ? `<div class="text-xs text-muted mt-3"><strong>Diverifikasi oleh HSE:</strong> ${escapeHtml(item.verifiedBy)} (${escapeHtml((item.verifiedAt || '').slice(0, 10))})</div>` : ''}
+            ${item.verificationNote ? `<div class="text-xs mt-3"><strong>Catatan Verifikasi:</strong> ${escapeHtml(item.verificationNote)}</div>` : ''}
           </div>
         </div>
       ` : ''}
+
+      ${item.evidencePhoto ? `
+        <div class="detail-block mt-3">
+          <label>Dokumentasi Foto Bukti Penyelesaian</label>
+          <div class="evidence-preview-box">
+            <img src="${item.evidencePhoto}" alt="Foto Bukti Tindak Lanjut">
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="detail-block mt-3">
+        <label>Riwayat Perubahan Status & Penanggung Jawab (${historyList.length} Catatan)</label>
+        ${historyList.length > 0 ? `
+          <div class="audit-timeline">
+            ${historyList.map(h => `
+              <div class="audit-event">
+                <div class="audit-event-head">
+                  <strong>${escapeHtml(h.action)}</strong>
+                  <span class="badge badge-neutral">${escapeHtml(h.fromStatus)} → ${escapeHtml(h.toStatus)}</span>
+                </div>
+                <div class="audit-event-meta">
+                  Oleh: <strong>${escapeHtml(h.actorName)}</strong> (${escapeHtml(h.actorRole)}) • PIC: ${escapeHtml(h.pic)} • ${escapeHtml((h.timestamp || '').slice(0, 16).replace('T', ' '))}
+                </div>
+                ${h.note ? `<div style="margin-top:4px;">${escapeHtml(h.note)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : '<div class="detail-box text-muted">Belum ada riwayat perubahan tercatat.</div>'}
+      </div>
     `;
 
     openModal('modalDetailTemuan');
   }
 
   function confirmDeleteTemuan(id) {
+    if (!hasPermission('delete_finding')) {
+      showToast('Akses ditolak: hanya HSE Inspector yang berwenang menghapus temuan!', 'error');
+      return;
+    }
     const item = state.findings.find(f => f.id === id);
     if (!item) return;
 
@@ -2683,6 +3812,7 @@
       () => {
         state.findings = state.findings.filter(f => f.id !== id);
         saveToStorage(STORAGE_KEYS.FINDINGS, state.findings);
+        logActivity('Temuan K3', 'Hapus Temuan', `${item.no} - ${item.area}`);
         showToast(`Temuan ${item.no} telah dihapus!`, 'success');
         renderAllViews();
       }
@@ -2737,6 +3867,65 @@
     renderReportCategoryBars(filteredFindings);
     renderReportRiskBars(filteredFindings);
     renderReportOpenFindings(filteredFindings);
+    renderPmApprovalSection();
+  }
+
+  function renderPmApprovalSection() {
+    const activeProj = getActiveProject();
+    const noteObj = state.pmNotes[activeProj.id] || {
+      status: 'Menunggu Review',
+      note: 'Belum ada catatan evaluasi dari Project Manager.',
+      updatedBy: '',
+      updatedAt: ''
+    };
+
+    const badge = document.getElementById('pmApprovalBadge');
+    const statusText = document.getElementById('pmApprovalStatusText');
+    const noteDisplay = document.getElementById('pmApprovalNoteDisplay');
+    const metaDisplay = document.getElementById('pmApprovalMetaDisplay');
+    const sel = document.getElementById('pmApprovalStatusSelect');
+    const inp = document.getElementById('pmApprovalNoteInput');
+
+    if (badge) {
+      badge.className = noteObj.status === 'Disetujui'
+        ? 'badge badge-success'
+        : (noteObj.status === 'Perlu Revisi' ? 'badge badge-danger' : 'badge badge-warning');
+      badge.textContent = noteObj.status;
+    }
+    if (statusText) statusText.textContent = noteObj.status;
+    if (noteDisplay) noteDisplay.textContent = noteObj.note || 'Belum ada catatan evaluasi.';
+    if (metaDisplay) {
+      metaDisplay.textContent = noteObj.updatedBy
+        ? `Diperbarui oleh ${noteObj.updatedBy} pada ${noteObj.updatedAt.slice(0, 16).replace('T', ' ')}`
+        : '';
+    }
+    if (sel) sel.value = noteObj.status || 'Menunggu Review';
+    if (inp) inp.value = noteObj.updatedBy ? (noteObj.note || '') : '';
+  }
+
+  function handleSavePmApproval(e) {
+    e.preventDefault();
+    if (!hasPermission('pm_approve_report')) {
+      showToast('Hanya Project Manager yang berwenang memberikan persetujuan laporan!', 'error');
+      return;
+    }
+    const activeProj = getActiveProject();
+    const curUser = getCurrentUser();
+    const status = document.getElementById('pmApprovalStatusSelect')?.value || 'Menunggu Review';
+    const note = document.getElementById('pmApprovalNoteInput')?.value.trim() || '';
+
+    state.pmNotes[activeProj.id] = {
+      status,
+      note: note || `Laporan ditetapkan "${status}" oleh Project Manager.`,
+      updatedBy: curUser ? curUser.name : activeProj.projectManager,
+      updatedAt: new Date().toISOString()
+    };
+
+    saveToStorage(STORAGE_KEYS.PM_NOTES, state.pmNotes);
+    logActivity('Laporan K3', 'Persetujuan PM', `${activeProj.projectName}: ${status}`);
+    renderReportView();
+    renderDashboard();
+    showToast(`Persetujuan Project Manager (${status}) berhasil disimpan!`, 'success');
   }
 
   function renderReportCategoryBars(findings) {
@@ -2808,7 +3997,7 @@
     const tbody = document.getElementById('repOpenFindingsTbody');
     if (!tbody) return;
 
-    const openItems = findings.filter(f => f.status === 'Open' || f.status === 'In Progress');
+    const openItems = findings.filter(f => f.status !== 'Closed');
 
     if (openItems.length === 0) {
       tbody.innerHTML = `
@@ -2826,6 +4015,7 @@
     tbody.innerHTML = openItems.map(item => {
       const riskClass = getRiskBadgeClass(item.risiko);
       const statusClass = getStatusBadgeClass(item.status);
+      const ov = getFindingOverdueInfo(item);
 
       return `
         <tr>
@@ -2841,7 +4031,10 @@
             ${escapeHtml(item.tindakan)}
           </td>
           <td>${escapeHtml(item.pic)}</td>
-          <td><strong class="text-danger">${formatDateIndo(item.target)}</strong></td>
+          <td>
+            <strong class="text-danger">${formatDateIndo(item.target)}</strong>
+            ${ov.isOverdue ? `<br><span class="badge-overdue">Overdue +${ov.daysLate}h</span>` : ''}
+          </td>
           <td><span class="status-badge ${statusClass}">${escapeHtml(item.status)}</span></td>
         </tr>
       `;
@@ -2953,13 +4146,16 @@
   function backupJson() {
     const backupData = {
       app: 'SAFEWORK HSE',
-      version: '1.1.0',
+      version: '2.0.0',
       timestamp: new Date().toISOString(),
       activeProjectId: state.activeProjectId,
       projects: state.projects,
       inspections: state.inspections,
       risks: state.risks,
-      findings: state.findings
+      findings: state.findings,
+      users: state.users,
+      pmNotes: state.pmNotes,
+      activityLogs: state.activityLogs
     };
 
     const jsonStr = JSON.stringify(backupData, null, 2);
@@ -2973,7 +4169,8 @@
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    showToast('Cadangan seluruh proyek & data berhasil diunduh!', 'success');
+    logActivity('Sistem', 'Backup JSON', 'Unduh cadangan penuh seluruh proyek & pengguna');
+    showToast('Cadangan seluruh proyek, akun & data berhasil diunduh!', 'success');
   }
 
   function restoreJsonFile(file) {
@@ -2988,7 +4185,6 @@
             state.projects = parsed.projects;
             state.activeProjectId = parsed.activeProjectId || state.projects[0].id;
           } else if (parsed.settings) {
-            // Convert single setting to project
             state.projects = [{
               ...DEFAULT_PROJECTS[0],
               ...parsed.settings
@@ -2999,6 +4195,18 @@
           state.inspections = parsed.inspections;
           state.risks = parsed.risks;
           state.findings = parsed.findings;
+          if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+            state.users = parsed.users;
+            saveToStorage(STORAGE_KEYS.USERS, state.users);
+          }
+          if (parsed.pmNotes) {
+            state.pmNotes = parsed.pmNotes;
+            saveToStorage(STORAGE_KEYS.PM_NOTES, state.pmNotes);
+          }
+          if (Array.isArray(parsed.activityLogs)) {
+            state.activityLogs = parsed.activityLogs;
+            saveToStorage(STORAGE_KEYS.ACTIVITY_LOG, state.activityLogs);
+          }
 
           saveToStorage(STORAGE_KEYS.PROJECTS, state.projects);
           saveToStorage(STORAGE_KEYS.ACTIVE_PROJECT_ID, state.activeProjectId);
@@ -3021,25 +4229,228 @@
   }
 
   function resetToDemoData() {
+    if (!hasPermission('reset_demo')) {
+      showToast('Akses ditolak: hanya HSE atau Admin yang dapat mereset data demo!', 'error');
+      return;
+    }
     openConfirmDialog(
       'Reset ke Data Demo Awal',
-      'Apakah Anda yakin ingin memulihkan seluruh proyek bawaan (Proyek Gedung Mandiri Tower & Proyek Jembatan Akses Bandara YIA) beserta seluruh data contoh realistisnya?',
+      'Apakah Anda yakin ingin memulihkan seluruh proyek bawaan (Proyek Gedung Mandiri Tower & Proyek Jembatan Akses Bandara YIA) beserta seluruh data contoh dan akun pengguna?',
       () => {
         state.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
         state.activeProjectId = DEFAULT_PROJECTS[0].id;
         state.inspections = JSON.parse(JSON.stringify(DEFAULT_INSPECTIONS));
         state.risks = JSON.parse(JSON.stringify(DEFAULT_RISKS));
-        state.findings = JSON.parse(JSON.stringify(DEFAULT_FINDINGS));
+        state.findings = JSON.parse(JSON.stringify(DEFAULT_FINDINGS)).map(f => ({
+          ...f,
+          history: [createHistoryEntry('Temuan Dicatat', '-', f.status, f.pic, 'Data awal simulasi proyek')]
+        }));
+        state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+        state.pmNotes = {};
 
         saveToStorage(STORAGE_KEYS.PROJECTS, state.projects);
         saveToStorage(STORAGE_KEYS.ACTIVE_PROJECT_ID, state.activeProjectId);
         saveToStorage(STORAGE_KEYS.INSPECTIONS, state.inspections);
         saveToStorage(STORAGE_KEYS.RISKS, state.risks);
         saveToStorage(STORAGE_KEYS.FINDINGS, state.findings);
+        saveToStorage(STORAGE_KEYS.USERS, state.users);
+        saveToStorage(STORAGE_KEYS.PM_NOTES, state.pmNotes);
 
+        logActivity('Sistem', 'Reset Data Demo', 'Seluruh data proyek dan akun dipulihkan ke kondisi awal');
         applySettingsToUI();
         renderAllViews();
-        showToast('Data demo proyek gedung & jembatan berhasil dipulihkan!', 'success');
+        showToast('Data demo proyek & akun pengguna berhasil dipulihkan!', 'success');
+      }
+    );
+  }
+
+  // ==========================================================================
+  // 7. MODUL MANAJEMEN PENGGUNA & ROLE (KHUSUS ADMIN)
+  // ==========================================================================
+  function renderUsersTable() {
+    const tbody = document.getElementById('tableUsersTbody');
+    if (!tbody) return;
+
+    const curUser = getCurrentUser();
+    tbody.innerHTML = state.users.map(u => {
+      const meta = getRoleMeta(u.role);
+      const isSelf = curUser && curUser.id === u.id;
+      const isActive = u.active !== false;
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(u.name)}</strong>
+            ${isSelf ? ' <span class="badge badge-info">Anda</span>' : ''}
+          </td>
+          <td class="font-mono text-sm">${escapeHtml(u.email)}</td>
+          <td><span class="role-badge ${meta.badgeClass}">${escapeHtml(meta.label)}</span></td>
+          <td>${escapeHtml(u.areaScope || '-')}</td>
+          <td>
+            ${isActive
+              ? '<span class="status-badge status-closed">Aktif</span>'
+              : '<span class="status-badge status-open">Nonaktif</span>'}
+          </td>
+          <td class="text-center">
+            <div class="table-actions">
+              <button class="btn-table-action" onclick="app.editUser('${u.id}')" title="Edit Akun & Role">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              ${!isSelf ? `
+                <button class="btn-table-action action-followup" onclick="app.toggleUserActive('${u.id}')" title="${isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}">
+                  <i class="fa-solid ${isActive ? 'fa-user-slash' : 'fa-user-check'}"></i>
+                </button>
+                <button class="btn-table-action delete" onclick="app.deleteUser('${u.id}')" title="Hapus Akun">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openModalUser(editId = null) {
+    if (!hasPermission('manage_users')) {
+      showToast('Akses ditolak: hanya Admin Sistem yang dapat mengelola akun pengguna!', 'error');
+      return;
+    }
+    const modal = document.getElementById('modalUser');
+    const form = document.getElementById('formUser');
+    const title = document.getElementById('modalUserTitle');
+    if (!modal || !form) return;
+
+    form.reset();
+    let rec = null;
+    if (editId) rec = state.users.find(u => u.id === editId);
+
+    if (rec) {
+      title.innerHTML = '<i class="fa-solid fa-user-pen"></i> Edit Akun Pengguna & Role';
+      document.getElementById('userId').value = rec.id;
+      document.getElementById('userName').value = rec.name;
+      document.getElementById('userEmail').value = rec.email;
+      document.getElementById('userRole').value = rec.role;
+      document.getElementById('userPassword').value = rec.password || '123';
+      document.getElementById('userAreaScope').value = rec.areaScope || '';
+      document.getElementById('userActive').value = rec.active === false ? 'false' : 'true';
+    } else {
+      title.innerHTML = '<i class="fa-solid fa-user-plus"></i> Tambah Pengguna Baru';
+      document.getElementById('userId').value = '';
+      document.getElementById('userName').value = '';
+      document.getElementById('userEmail').value = '';
+      document.getElementById('userRole').value = 'pelaksana';
+      document.getElementById('userPassword').value = '123';
+      document.getElementById('userAreaScope').value = '';
+      document.getElementById('userActive').value = 'true';
+    }
+
+    modal.classList.add('active');
+  }
+
+  function saveUser(e) {
+    e.preventDefault();
+    if (!hasPermission('manage_users')) {
+      showToast('Akses ditolak!', 'error');
+      return;
+    }
+
+    const id = document.getElementById('userId').value;
+    const name = document.getElementById('userName').value.trim();
+    const email = document.getElementById('userEmail').value.trim();
+    const role = document.getElementById('userRole').value;
+    const password = document.getElementById('userPassword').value.trim() || '123';
+    const areaScope = document.getElementById('userAreaScope').value.trim();
+    const active = document.getElementById('userActive').value === 'true';
+
+    if (!name || !email || !role) {
+      showToast('Harap isi nama, email/username, dan role!', 'warning');
+      return;
+    }
+
+    const dupEmail = state.users.some(u => u.email.toLowerCase() === email.toLowerCase() && u.id !== id);
+    if (dupEmail) {
+      showToast('Email / username sudah terdaftar untuk akun lain!', 'warning');
+      return;
+    }
+
+    if (id) {
+      const idx = state.users.findIndex(u => u.id === id);
+      if (idx !== -1) {
+        state.users[idx] = {
+          ...state.users[idx],
+          name,
+          email,
+          role,
+          password,
+          areaScope,
+          active
+        };
+        logActivity('Manajemen Akun', 'Edit Akun', `${name} (${getRoleMeta(role).label})`);
+        showToast(`Akun "${name}" berhasil diperbarui!`, 'success');
+      }
+    } else {
+      const newUser = {
+        id: 'usr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name,
+        email,
+        password,
+        role,
+        areaScope,
+        active,
+        createdAt: getTodayIsoDate()
+      };
+      state.users.push(newUser);
+      logActivity('Manajemen Akun', 'Tambah Akun', `${name} (${getRoleMeta(role).label})`);
+      showToast(`Akun baru "${name}" berhasil ditambahkan!`, 'success');
+    }
+
+    saveToStorage(STORAGE_KEYS.USERS, state.users);
+    closeModal('modalUser');
+    renderAllViews();
+    applySettingsToUI();
+  }
+
+  function toggleUserActive(userId) {
+    if (!hasPermission('manage_users')) {
+      showToast('Akses ditolak!', 'error');
+      return;
+    }
+    const u = state.users.find(usr => usr.id === userId);
+    if (!u) return;
+    if (u.id === state.currentUserId) {
+      showToast('Anda tidak dapat menonaktifkan akun yang sedang dipakai login!', 'warning');
+      return;
+    }
+
+    u.active = (u.active === false);
+    saveToStorage(STORAGE_KEYS.USERS, state.users);
+    logActivity('Manajemen Akun', u.active ? 'Aktifkan Akun' : 'Nonaktifkan Akun', u.name);
+    renderAllViews();
+    showToast(`Akun "${u.name}" sekarang berstatus ${u.active ? 'Aktif' : 'Nonaktif'}.`, 'info');
+  }
+
+  function deleteUser(userId) {
+    if (!hasPermission('manage_users')) {
+      showToast('Akses ditolak!', 'error');
+      return;
+    }
+    const u = state.users.find(usr => usr.id === userId);
+    if (!u) return;
+    if (u.id === state.currentUserId) {
+      showToast('Tidak dapat menghapus akun yang sedang aktif digunakan!', 'warning');
+      return;
+    }
+
+    openConfirmDialog(
+      'Hapus Akun Pengguna',
+      `Apakah Anda yakin ingin menghapus akun <strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)})?`,
+      () => {
+        state.users = state.users.filter(usr => usr.id !== userId);
+        saveToStorage(STORAGE_KEYS.USERS, state.users);
+        logActivity('Manajemen Akun', 'Hapus Akun', `${u.name} (${u.email})`);
+        renderAllViews();
+        showToast(`Akun "${u.name}" telah dihapus!`, 'success');
       }
     );
   }
@@ -3125,8 +4536,10 @@
     const year = new Date().getFullYear();
     let maxNum = 0;
     const regex = new RegExp(`^${prefix}-\\d{4}-(\\d+)$`);
+    const existingNos = new Set();
 
     list.forEach(item => {
+      if (item.no) existingNos.add(item.no);
       const match = (item.no || '').match(regex);
       if (match) {
         const num = parseInt(match[1], 10);
@@ -3134,8 +4547,13 @@
       }
     });
 
-    const next = String(maxNum + 1).padStart(3, '0');
-    return `${prefix}-${year}-${next}`;
+    let seq = maxNum + 1;
+    let candidate = `${prefix}-${year}-${String(seq).padStart(3, '0')}`;
+    while (existingNos.has(candidate)) {
+      seq++;
+      candidate = `${prefix}-${year}-${String(seq).padStart(3, '0')}`;
+    }
+    return candidate;
   }
 
   function escapeHtml(str) {
@@ -3160,6 +4578,7 @@
   function getStatusBadgeClass(status) {
     switch (status) {
       case 'Closed': return 'status-closed';
+      case 'Menunggu Verifikasi': return 'status-verify';
       case 'In Progress': return 'status-progress';
       default: return 'status-open';
     }
@@ -3410,27 +4829,86 @@
 
     const btnResetDemoSettings = document.getElementById('btnResetDemoSettings');
     if (btnResetDemoSettings) btnResetDemoSettings.addEventListener('click', resetToDemoData);
+
+    // --- AUTH / LOGIN / LOGOUT EVENTS ---
+    const formLogin = document.getElementById('formLogin');
+    if (formLogin) formLogin.addEventListener('submit', handleLoginSubmit);
+
+    const btnHeadLogout = document.getElementById('btnHeaderLogout');
+    if (btnHeadLogout) btnHeadLogout.addEventListener('click', logoutUser);
+
+    const btnSideLogout = document.getElementById('btnSidebarLogout');
+    if (btnSideLogout) btnSideLogout.addEventListener('click', logoutUser);
+
+    // --- TINDAK LANJUT & BUKTI FOTO EVENTS ---
+    const formTindakLanjut = document.getElementById('formTindakLanjut');
+    if (formTindakLanjut) formTindakLanjut.addEventListener('submit', saveTindakLanjut);
+
+    const tlFotoInput = document.getElementById('tlFotoInput');
+    if (tlFotoInput) {
+      tlFotoInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleEvidencePhotoUpload(e.target.files[0]);
+        }
+      });
+    }
+
+    const btnRemoveTlFoto = document.getElementById('btnRemoveTlFoto');
+    if (btnRemoveTlFoto) {
+      btnRemoveTlFoto.addEventListener('click', () => {
+        const hidden = document.getElementById('tlFotoBase64');
+        const box = document.getElementById('tlFotoPreviewBox');
+        const preview = document.getElementById('tlFotoPreviewImg');
+        const input = document.getElementById('tlFotoInput');
+        if (hidden) hidden.value = '';
+        if (preview) preview.src = '';
+        if (box) box.style.display = 'none';
+        if (input) input.value = '';
+      });
+    }
+
+    // --- PM REPORT APPROVAL EVENTS ---
+    const formPmApproval = document.getElementById('formPmApproval');
+    if (formPmApproval) formPmApproval.addEventListener('submit', handleSavePmApproval);
+
+    // --- ADMIN USER MANAGEMENT EVENTS ---
+    const btnOpenModalUser = document.getElementById('btnOpenModalUser');
+    if (btnOpenModalUser) btnOpenModalUser.addEventListener('click', () => openModalUser());
+
+    const formUser = document.getElementById('formUser');
+    if (formUser) formUser.addEventListener('submit', saveUser);
   }
 
   // --- EXPOSE TO GLOBAL APP SCOPE ---
   window.app = {
     navigateTo,
+    enterApplication,
+    loginAsUser,
+    logoutUser,
     switchProject,
     openProjectSwitchModal,
     openModalNewProject,
     deleteProject,
+    openModalInspeksi,
     showDetailInspeksi,
     openEditInspeksi: (id) => openModalInspeksi(id),
     confirmDeleteInspeksi,
     handleChecklistChange,
     quickCreateFindingFromChecklist,
+    openModalRisiko,
     showDetailRisiko,
     openEditRisiko: (id) => openModalRisiko(id),
     confirmDeleteRisiko,
+    openModalTemuan,
     showDetailTemuan,
     openEditTemuan: (id) => openModalTemuan(id),
+    openModalTindakLanjut,
     confirmDeleteTemuan,
     toggleFindingStatus,
+    openModalUser,
+    editUser: (id) => openModalUser(id),
+    toggleUserActive,
+    deleteUser,
     showToast,
     closeModal
   };
